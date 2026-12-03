@@ -1,0 +1,16 @@
+.dub
+docs.json
+__dummy.html
+docs/
+/nuit-info
+nuit-info.so
+nuit-info.dylib
+nuit-info.dll
+nuit-info.a
+nuit-info.lib
+nuit-info-test-*
+*.exe
+*.pdb
+*.o
+*.obj
+*.lst
