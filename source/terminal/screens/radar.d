@@ -137,9 +137,9 @@ string renderRadarFrame(const ref StateSnapshot snap, string baseUrl, double ang
     string[CANVAS_H] side;
     side[0]  = Ansi.bold ~ Ansi.cyan ~ "TÉLÉMÉTRIE NOVA" ~ Ansi.reset;
     side[1]  = Ansi.border ~ replicate("─", 27) ~ Ansi.reset;
-    side[2]  = format("Nœuds actifs : %s%2d%s", Ansi.cyan, snap.data.length, Ansi.reset);
-    side[3]  = format("Anomalies    : %s%2d%s", unstable ? Ansi.red : Ansi.green, snap.findings.length, Ansi.reset);
-    side[4]  = "Conformité   : " ~ format("%s%3d%%%s", unstable ? Ansi.amber : Ansi.green, snap.stats.score, Ansi.reset);
+    side[2]  = format("Nœuds actifs : %s%2d%s", cast(string) Ansi.cyan, snap.data.length, cast(string) Ansi.reset);
+    side[3]  = format("Anomalies    : %s%2d%s", cast(string) (unstable ? Ansi.red : Ansi.green), snap.findings.length, cast(string) Ansi.reset);
+    side[4]  = "Conformité   : " ~ format("%s%3d%%%s", cast(string) (unstable ? Ansi.amber : Ansi.green), snap.stats.score, cast(string) Ansi.reset);
     side[5]  = renderProgressBar(snap.stats.score, 19);
     side[6]  = "";
     side[7]  = Ansi.bold ~ Ansi.teal ~ "LÉGENDE SPHÈRE" ~ Ansi.reset;

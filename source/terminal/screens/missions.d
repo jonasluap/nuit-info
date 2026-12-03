@@ -81,8 +81,8 @@ string renderMissionsScreen(const ref StateSnapshot snap, string baseUrl, string
             Ansi.red ~ format("▲ Anomalie [%s] : %s — %s", f.key, affected.title, f.msg) ~ Ansi.reset,
             "",
             Ansi.bold ~ Ansi.muted ~ padRightVisible("AVANT (CORROMPU)", 37) ~ "│ " ~ Ansi.cyan ~ "APRÈS (PROPOSITION)" ~ Ansi.reset,
-            padRightVisible(format("Score : %s%d%%%s (%d anomalies)", Ansi.red, snap.stats.score, Ansi.reset, snap.stats.errors), 37)
-                ~ "│ " ~ format("Score : %s%d%%%s (%d anomalies)", Ansi.green, afterStats.score, Ansi.reset, afterStats.errors),
+            padRightVisible(format("Score : %s%d%%%s (%d anomalies)", cast(string) Ansi.red, snap.stats.score, cast(string) Ansi.reset, snap.stats.errors), 37)
+                ~ "│ " ~ format("Score : %s%d%%%s (%d anomalies)", cast(string) Ansi.green, afterStats.score, cast(string) Ansi.reset, afterStats.errors),
             padRightVisible(Ansi.muted ~ truncateVisible(beforeDesc, 36) ~ Ansi.reset, 37)
                 ~ "│ " ~ Ansi.white ~ truncateVisible(afterDesc, 36) ~ Ansi.reset,
             "",
@@ -129,10 +129,10 @@ string renderActionResultScreen(const ref ActionResult res, string baseUrl)
         "",
         Ansi.bold ~ "Impact sur la conformité :" ~ Ansi.reset,
         format("  Avant : %s%3d%%%s (%d anomalies)  ──►  Après : %s%3d%%%s (%d anomalies)",
-            res.before.score < 100 ? Ansi.amber : Ansi.green, res.before.score, Ansi.reset, res.before.errors,
-            res.after.score == 100 ? Ansi.green : Ansi.amber, res.after.score, Ansi.reset, res.after.errors),
+            cast(string) (res.before.score < 100 ? Ansi.amber : Ansi.green), res.before.score, cast(string) Ansi.reset, res.before.errors,
+            cast(string) (res.after.score == 100 ? Ansi.green : Ansi.amber), res.after.score, cast(string) Ansi.reset, res.after.errors),
         "  Jauge : " ~ renderProgressBar(res.after.score, 26)
-            ~ format("  Types restaurés : %s%d / 4%s", Ansi.violet, res.snapshot.resolvedKinds.length, Ansi.reset)
+            ~ format("  Types restaurés : %s%d / 4%s", cast(string) Ansi.violet, res.snapshot.resolvedKinds.length, cast(string) Ansi.reset)
     ];
 
     if (unstable)
