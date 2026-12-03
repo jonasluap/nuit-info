@@ -12,10 +12,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - name: Tests Donya V11
-        run: |
-          node tests/engine.test.js
-          node tests/autonomy.test.js
+      - name: Tests Donya V15
+        run: node --test tests/*.test.js
       - name: Build container
         run: docker build -t humanity2046 .
       - name: Unit tests

@@ -49,12 +49,16 @@ JSONValue stats(Invention[] rows)
 {
     bool[long] uniqueIds;
     bool[size_t] bad;
-    long historical = 0, future = 0;
+    long historical = 0, future = 0, future2045 = 0;
     foreach (row; rows)
     {
         uniqueIds[row.id] = true;
         if (row.type == "historique") historical++;
-        if (row.type == "futur") future++;
+        if (row.type == "futur")
+        {
+            future++;
+            if (row.year == 2045) future2045++;
+        }
     }
     auto issues = inspect(rows);
     foreach (issue; issues) bad[issue.i] = true;
@@ -69,6 +73,7 @@ JSONValue stats(Invention[] rows)
     value["score"] = score;
     value["historical"] = historical;
     value["future"] = future;
+    value["future2045"] = future2045;
     value["categories"] = cast(long)categories(rows).array.length;
     return value;
 }
@@ -155,9 +160,10 @@ unittest
 {
     Invention a, b;
     a.id = 1; a.year = 2007; a.type = "historique"; a.source = "https://example.org";
-    b.id = 2; b.year = 2040; b.type = "futur";
+    b.id = 2; b.year = 2045; b.type = "futur";
     auto base = [a,b];
     assert(inspect(base).length == 0);
+    assert(stats(base)["future2045"].integer == 1);
     foreach (scenario; ["duplicate","date","source","type"])
     {
         auto rows = simulate(base, scenario);

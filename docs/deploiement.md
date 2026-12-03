@@ -16,7 +16,7 @@ L'application écoute par défaut sur localhost:8080. Ne pas lancer deux serveur
 |---|---|
 | / | Accueil web ou terminal |
 | /future-2045.html | Galerie 3D autonome |
-| /data-detective.html | Atelier avancé local |
+| /data-detective.html | Cabinet des futurs V15 et mode jury local |
 | /shared-detective.html | Atelier D partagé avec curl |
 | /archives.html | Catalogue et votes |
 | /api/health | Vérification HTTP |
@@ -31,8 +31,7 @@ Dans un second :
 ```bash
 ldc2 -unittest -main -Isource source/models/invention.d source/services/invention_service.d source/services/anomaly_service.d -of=/tmp/humanity-tests
 /tmp/humanity-tests
-node tests/engine.test.js
-node tests/autonomy.test.js
+node --test tests/*.test.js
 python3 tests/smoke.py
 ```
 Le script HTTP nécessite un serveur démarré ; il écrit des votes et des décisions. TEST_URL permet de changer l'adresse.
@@ -92,3 +91,5 @@ Sauvegarder le répertoire d'état avant une mise à jour. Sur un serveur de dé
 - [ ] Maintenir le site accessible jusqu'à la date exigée (11 décembre selon le cahier d'équipe).
 
 État au 3 décembre 2026 : la CI du code intégré est verte ; l'URL publique, la fusion finale et la validation externe ne sont pas établies dans le dépôt consulté.
+
+Voir [intégration finale V15](integration-finale.md) pour les nouveaux parcours jury, les distinctions d'état et le TUI original.

@@ -53,3 +53,7 @@ Recharger /archives.html pour vérifier le compteur commun.
 Le test HTTP automatisé vérifie des écrans en text/plain, leur largeur de 80 caractères visibles au maximum (hors séquences ANSI), leur lecture avec un délai de 10 secondes, les votes et une mutation curl visible dans l'API. Il ne valide pas à lui seul le comportement de chaque terminal Unicode, la latence du site public, les liens longs ou le rafraîchissement visuel dans le navigateur.
 
 Selon le cahier d'équipe, l'accueil curl à la racine, les trois écrans minimum, l'interaction commune, l'accès sans compte et le maintien en ligne jusqu'au 11 décembre sont à contrôler avant le rendu. La fiche officielle et les modalités de dépôt priment sur ce guide. L'URL publique n'est pas encore confirmée.
+
+## Bonus TUI original de Younais
+
+Utiliser `STATE_DIR="$(mktemp -d)" dub run --compiler=ldc2 -- --tui` dans un terminal POSIX. Ce mode local est distinct du serveur HTTP et n'est pas le parcours de synchronisation curl. Les touches 1–8, les flèches, Entrée, c, v, +, r et q permettent de naviguer et interagir. Utiliser un répertoire d'état séparé pour éviter les écritures concurrentes.

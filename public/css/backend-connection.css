@@ -1,0 +1,8 @@
+/* Services D : zone discrète, indépendante de la scénographie V15. */
+.backend-connection{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.45rem 1.25rem;padding:.65rem 4vw;background:#101b20;color:#e9e4d8;border-block:1px solid #d5bd8c38;font:13px/1.5 system-ui,sans-serif}
+.backend-connection strong,.backend-connection small{display:block}
+.backend-connection small,.backend-connection p{color:#b3bebc}
+.backend-connection nav{display:flex;flex-wrap:wrap;gap:.75rem 1.25rem}
+.backend-connection a{color:#a5dbca;text-decoration:underline;text-underline-offset:3px}
+.backend-connection a:focus-visible{outline:2px solid #a5dbca;outline-offset:3px}
+.backend-connection p{flex-basis:100%;margin:0;font-size:12px}

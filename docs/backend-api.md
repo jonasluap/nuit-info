@@ -70,10 +70,11 @@ Exemple sur le catalogue actuel :
   "score": 100,
   "historical": 8,
   "future": 16,
+  "future2045": 12,
   "categories": 13
 }
 ```
-`raw` et `total` désignent le nombre de lignes ; `errors` et `anomalies` le nombre d'écarts. Le score est le pourcentage arrondi des lignes sans anomalie.
+`raw` et `total` désignent le nombre de lignes ; `errors` et `anomalies` le nombre d'écarts. Le score est le pourcentage arrondi des lignes sans anomalie. `future2045` compte les lignes dont le type est futur et l'année 2045.
 
 ## 3. Simulation et corrections
 
@@ -126,6 +127,6 @@ Format des erreurs gérées par le contrôleur : `{"error":"message"}`. Les rout
 
 ## 6. Intégration front-end
 
-Les pages /future-2045.html et /data-detective.html chargent le catalogue via /api/inventions ; leurs incidents avancés restent locaux. /shared-detective.html lit et modifie l'état commun, avec synchronisation toutes les 2,5 secondes quand l'onglet est visible. /archives.html utilise les routes de recherche, catégories et votes.
+Les pages V15 /future-2045.html et /data-detective.html chargent le catalogue via /api/inventions en priorité ; leurs incidents avancés et le mode jury restent locaux. Le bandeau montre le compteur de référence D, distinct du compteur interactif du jury. /shared-detective.html lit et modifie l'état commun, avec synchronisation toutes les 2,5 secondes quand l'onglet est visible. /archives.html utilise les routes de recherche, catégories et votes.
 
 Les écritures concernent uniquement la simulation et les votes, jamais le catalogue original. Les décisions sont publiques. Voir [architecture](smaolab.md) et [déploiement](deploiement.md).

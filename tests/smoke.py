@@ -28,6 +28,7 @@ assert request("/api/health")["status"] == "ok"
 rows = request("/api/inventions")
 assert len(rows) == 24 and request("/api/stats")["total"] == len(rows)
 assert request("/api/inventions/24")["type"] == "futur"
+assert request("/api/stats")["future2045"] == sum(r["year"] == 2045 and r["type"] == "futur" for r in rows) == 12
 first = rows[0]
 assert request("/api/inventions/" + str(first["id"]))["id"] == first["id"]
 assert request("/api/inventions?year=not-a-year", expected=400)["error"]
@@ -62,3 +63,21 @@ assert request("/missions", raw=True)
 request("/api/simulation", {"scenario": "none"})
 assert request("/api/anomalies")["active"] == ""
 print("Tests HTTP réussis")
+
+# Verify that the D server serves the final frontend and the shared lab.
+for path, marker in [
+    ("/", "cinematic-gallery.js"),
+    ("/future-2045.html", "jury-ui.js"),
+    ("/data-detective.html", "nova-live.js"),
+    ("/shared-detective.html", "shared-detective.js"),
+    ("/archives.html", "archives.js"),
+    ("/js/jury-ui.js", "/api/inventions"),
+    ("/js/detective-v12.js", "/api/inventions"),
+    ("/js/cinematic-gallery.js", "/api/inventions"),
+    ("/js/backend-status.js", "future2045"),
+    ("/css/backend-connection.css", ".backend-connection"),
+]:
+    req = urllib.request.Request(BASE + path, headers={"User-Agent": "Mozilla/5.0", "Accept": "text/html"})
+    with urllib.request.urlopen(req, timeout=10) as response:
+        assert response.status == 200 and marker in response.read().decode(), path
+print("Ressources V15 et laboratoire D accessibles")
