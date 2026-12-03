@@ -2,13 +2,15 @@ module terminal.tui;
 
 import std.array : replicate;
 import std.conv : to;
+import std.datetime.systime : Clock;
 import std.json : JSONValue;
 import std.math : cos, round, sin, sqrt;
-import std.stdio : stdout, stdin, write;
-import std.string : strip;
+import std.stdio : stdout, write;
 import models.invention : Invention;
-import terminal.api_client : MuseumClient, decodeRows;
-import services.invention_service : ApiError;
+import repositories.invention_repository : getAllInventions;
+import repositories.state_repository : getHistory, appendDecision, getVotes, addVote;
+import services.invention_service : ApiError, asJson, categories, selectInventions;
+import services.anomaly_service : inspect, simulate, fix, stats;
 import terminal.render.ansi : Ansi;
 
 private enum string[] PAGES = [
@@ -16,12 +18,12 @@ private enum string[] PAGES = [
 ];
 private enum string[] SCENARIOS = ["duplicate", "date", "source", "type"];
 
-/// Interface interactive POSIX, connectée au même serveur que curl et le web.
+/// Open the D application's interactive terminal interface.
 void runTui()
 {
     version (Posix)
     {
-        import core.sys.posix.termios : termios, tcgetattr, tcsetattr, TCSANOW, ICANON, ECHO, ISIG, VMIN, VTIME;
+        import core.sys.posix.termios : termios, tcgetattr, tcsetattr, TCSANOW, ICANON, ECHO, VMIN, VTIME;
         import core.sys.posix.unistd : read;
 
         termios original;
@@ -31,96 +33,52 @@ void runTui()
             return;
         }
 
-        auto client = new MuseumClient();
-        Invention[] base;
-        try { base = client.catalogue(); }
-        catch (Exception e)
-        {
-            write("Serveur D indisponible : ", client.baseUrl, "\n",
-                "Démarrez le serveur dans un autre terminal.\n");
-            return;
-        }
-
         auto raw = original;
-        raw.c_lflag &= ~cast(typeof(raw.c_lflag))(ICANON | ECHO | ISIG);
-        raw.c_cc[VMIN] = 0;
-        raw.c_cc[VTIME] = 20;
-        if (tcsetattr(0, TCSANOW, &raw) != 0) return;
+        raw.c_lflag &= ~cast(typeof(raw.c_lflag))(ICANON | ECHO);
+        raw.c_cc[VMIN] = 1;
+        raw.c_cc[VTIME] = 0;
+        tcsetattr(0, TCSANOW, &raw);
         scope (exit) tcsetattr(0, TCSANOW, &original);
 
-        size_t page = 0, selected = 0, scenarioIndex = 0, findingIndex = 0;
-        JSONValue state, votes, rooms;
-        string notice = "Connecté au serveur D. Les décisions et votes sont partagés.";
-        bool running = true, connected = false;
+        int page = 0;
+        size_t selected = 0;
+        int scenarioIndex = 0;
+        string scenario;
+        string notice = "Bienvenue dans Humanity 2046. Les décisions et votes sont enregistrés.";
+        bool running = true;
 
         void draw()
         {
-            try
-            {
-                auto fresh = client.state();
-                if (state.isNull || state["revision"].integer != fresh["revision"].integer)
-                {
-                    findingIndex = 0;
-                    // Une projection falsifiée peut également manquer de source.
-                    // Sélectionner d'abord une proposition que le serveur autorise.
-                    foreach (i, issue; fresh["issues"].array)
-                        if (!issue["proposedRows"].isNull) { findingIndex = i; break; }
-                }
-                state = fresh;
-                if (page == 3) rooms = client.rooms();
-                if (page == 5) votes = client.votes();
-                connected = true;
-            }
-            catch (Exception e) { connected = false; }
-
+            auto base = getAllInventions();
+            auto rows = scenario.length ? simulate(base, scenario) : base;
             write("\x1b[2J\x1b[H");
             write(Ansi.bold ~ Ansi.cyan ~ " HUMANITY 2046 / SMAO#LAB " ~ Ansi.reset ~ "\n");
             foreach (i, label; PAGES)
                 write(i == page ? Ansi.bold ~ Ansi.teal ~ "[" ~ (i + 1).to!string ~ " " ~ label ~ "] " ~ Ansi.reset
                     : Ansi.muted ~ " " ~ (i + 1).to!string ~ " " ~ label ~ "  " ~ Ansi.reset);
-            write("\n────────────────────────────────────────────────────────────────────────────────\n");
-            write(" ↑/↓ choisir  ←/→ écran  Entrée lancer  n anomalie suivante\n");
-            write(" c corriger  v vérifier  + voter (page 6)  r réinitialiser  q quitter\n");
-            write(Ansi.teal ~ " " ~ notice ~ Ansi.reset ~ "\n");
-            if (!connected)
-            {
-                write(Ansi.red ~ "Serveur indisponible ; aucune action hors ligne." ~ Ansi.reset ~ "\n");
-                stdout.flush();
-                return;
-            }
-            write(" Serveur : ", client.baseUrl, " · Révision ", state["revision"].integer, "\n\n");
-            auto rows = decodeRows(state["rows"]);
+            write("\n" ~ Ansi.muted ~ "────────────────────────────────────────────────────────────────────────────────" ~ Ansi.reset ~ "\n");
+            write(Ansi.amber ~ " ↑/↓ choisir   ←/→ écran   Entrée lancer   c corriger   v vérifier   + voter   r effacer scénario   q quitter" ~ Ansi.reset ~ "\n");
+            write(Ansi.teal ~ " " ~ notice ~ Ansi.reset ~ "\n\n");
+
             switch (page)
             {
                 case 0: drawHome(base); break;
                 case 1: drawArchive(base, selected); break;
                 case 2: drawTimeline(base, selected); break;
-                case 3: drawCategories(rooms); break;
-                case 4: drawStats(state["stats"]); break;
-                case 5: drawVotes(base, selected, votes); break;
-                case 6: drawDetective(state, scenarioIndex, findingIndex); break;
-                default: drawMap(rows, state["issues"]); break;
+                case 3: drawCategories(base); break;
+                case 4: drawStats(rows); break;
+                case 5: drawVotes(base, selected); break;
+                case 6: drawDetective(base, rows, scenario, scenarioIndex, selected); break;
+                default: drawMap(rows); break;
             }
             stdout.flush();
-        }
-
-        string askReason()
-        {
-            write("\nJustification (Entrée pour valider, vide pour annuler) : ");
-            stdout.flush();
-            tcsetattr(0, TCSANOW, &original);
-            scope (exit) tcsetattr(0, TCSANOW, &raw);
-            return stdin.readln().strip().idup;
         }
 
         while (running)
         {
             draw();
             ubyte key;
-            auto received = read(0, &key, 1);
-            if (received == 0) continue; // Actualisation après deux secondes.
-            if (received < 0) break;
-            if (key == 3 || key == 'q' || key == 'Q') break;
+            if (read(0, &key, 1) != 1) break;
             if (key == 27)
             {
                 ubyte bracket, direction;
@@ -142,63 +100,44 @@ void runTui()
                 continue;
             }
 
-            try
+            auto base = getAllInventions();
+            auto rows = scenario.length ? simulate(base, scenario) : base;
+            switch (key)
             {
-                switch (key)
-                {
-                    case '1': case '2': case '3': case '4': case '5': case '6': case '7': case '8':
-                        page = key - '1'; break;
-                    case '\t': page = (page + 1) % PAGES.length; break;
-                    case '\r': case '\n':
-                        if (page == 6 && connected)
-                        {
-                            client.activate(SCENARIOS[scenarioIndex]);
-                            notice = "Mission activée sur le serveur.";
-                        }
-                        break;
-                    case 'n': case 'N':
-                        if (page == 6 && connected && state["issues"].array.length)
-                            findingIndex = (findingIndex + 1) % state["issues"].array.length;
-                        break;
-                    case 'c': case 'C': case 'v': case 'V':
-                        if (page == 6 && connected)
-                        {
-                            auto issues = state["issues"].array;
-                            if (!issues.length) { notice = "Aucune anomalie active."; break; }
-                            auto issue = issues[findingIndex % issues.length];
-                            bool accept = key == 'c' || key == 'C';
-                            if (accept && issue["proposedRows"].isNull)
-                            {
-                                notice = "Restauration impossible ; choisissez une autre anomalie ou v.";
-                                break;
-                            }
-                            auto reason = askReason();
-                            if (!reason.length) { notice = "Décision annulée."; break; }
-                            auto result = client.decide(state, issue["key"].str,
-                                accept ? "accept" : "review", reason);
-                            notice = result["decision"]["action"].str ~ " : " ~ result["decision"]["title"].str;
-                        }
-                        break;
-                    case '+':
-                        if (page == 5 && connected && base.length)
-                        {
-                            auto row = base[selected % base.length];
-                            auto result = client.vote(row.id);
-                            notice = "Vote enregistré pour « " ~ row.title ~ " » · total " ~ result["votes"].integer.to!string;
-                        }
-                        break;
-                    case 'r': case 'R':
-                        if (connected)
-                        {
-                            client.activate("none");
-                            notice = "Simulation réinitialisée sur le serveur ; journal conservé.";
-                        }
-                        break;
-                    default: break;
-                }
+                case 'q': case 'Q': running = false; break;
+                case '1': case '2': case '3': case '4': case '5': case '6': case '7': case '8':
+                    page = key - '1'; break;
+                case '\t': page = (page + 1) % PAGES.length; break;
+                case '\r': case '\n':
+                    if (page == 6)
+                    {
+                        scenario = SCENARIOS[scenarioIndex];
+                        selected = 0;
+                        notice = "Simulation activée : " ~ scenario ~ " · les archives originales restent intactes.";
+                    }
+                    break;
+                case 'c': case 'C':
+                    decide(base, rows, scenario, true, notice);
+                    scenario = "";
+                    break;
+                case 'v': case 'V':
+                    decide(base, rows, scenario, false, notice);
+                    scenario = "";
+                    break;
+                case '+':
+                    if (base.length)
+                    {
+                        auto row = base[selected % base.length];
+                        auto count = addVote(row.id);
+                        notice = "Vote enregistré pour « " ~ row.title ~ " » · total " ~ count.to!string;
+                    }
+                    break;
+                case 'r': case 'R':
+                    scenario = "";
+                    notice = "Simulation effacée. Les archives de référence n'ont pas changé.";
+                    break;
+                default: break;
             }
-            catch (ApiError e) { notice = "Action refusée : " ~ e.msg; }
-            catch (Exception e) { notice = "Action non confirmée ; vérifiez l'état avant de réessayer."; }
         }
         write("\x1b[0m\x1b[2J\x1b[HHumanity 2046 — session terminal terminée.\n");
     }
@@ -246,7 +185,7 @@ private void drawArchive(Invention[] rows, size_t selected)
 
 private void drawTimeline(Invention[] rows, size_t selected)
 {
-    auto timeline = rows; // catalogue déjà trié par l'API
+    auto timeline = selectInventions(rows);
     if (!timeline.length) { write("Chronologie vide.\n"); return; }
     auto start = selected % timeline.length;
     write("CHRONOLOGIE  ·  flèches pour parcourir les années\n\n");
@@ -259,15 +198,16 @@ private void drawTimeline(Invention[] rows, size_t selected)
     }
 }
 
-private void drawCategories(JSONValue rooms)
+private void drawCategories(Invention[] rows)
 {
     write("SALLES DU MUSÉE\n\n");
-    foreach (item; rooms.array)
+    foreach (item; categories(rows).array)
         write("  ◈ " ~ item["name"].str ~ "  ·  " ~ item["count"].integer.to!string ~ " archives\n");
 }
 
-private void drawStats(JSONValue data)
+private void drawStats(Invention[] rows)
 {
+    auto data = stats(rows);
     write("ÉTAT DU RÉSEAU MÉMORIEL\n\n");
     write("  Entrées             " ~ data["total"].integer.to!string ~ "\n");
     write("  Archives uniques    " ~ data["unique"].integer.to!string ~ "\n");
@@ -278,8 +218,9 @@ private void drawStats(JSONValue data)
     write("  Conformité          " ~ score.to!string ~ "%  " ~ bar(cast(int)score) ~ "\n");
 }
 
-private void drawVotes(Invention[] rows, size_t selected, JSONValue votes)
+private void drawVotes(Invention[] rows, size_t selected)
 {
+    auto votes = getVotes();
     write("VOTES DU MUSÉE  ·  touche + pour voter pour l'archive sélectionnée\n\n");
     if (!rows.length) return;
     size_t first = selected % rows.length;
@@ -294,30 +235,33 @@ private void drawVotes(Invention[] rows, size_t selected, JSONValue votes)
     }
 }
 
-private void drawDetective(JSONValue state, size_t scenarioIndex, size_t selected)
+private void drawDetective(Invention[] base, Invention[] rows, string active, int scenarioIndex, size_t selected)
 {
-    auto issues = state["issues"].array;
-    auto active = state["active"].str;
+    auto chosen = SCENARIOS[scenarioIndex];
+    auto issues = inspect(rows);
     write("DATA DETECTIVE  ·  choisissez un scénario avec ↑/↓ puis Entrée\n\n");
     foreach (i, name; SCENARIOS)
         write(i == scenarioIndex ? Ansi.bold ~ Ansi.cyan ~ " ▶ " ~ name ~ "\n" ~ Ansi.reset
             : "   " ~ name ~ "\n");
     write("\nScénario actif : " ~ (active.length ? active : "aucun") ~ "\n");
-    write("Anomalies détectées : " ~ issues.length.to!string ~ "  ·  Conformité : " ~ state["stats"]["score"].integer.to!string ~ "%\n\n");
+    write("Anomalies détectées : " ~ issues.length.to!string ~ "  ·  Conformité : " ~ stats(rows)["score"].integer.to!string ~ "%\n\n");
     if (issues.length)
     {
         auto issue = issues[selected % issues.length];
-        write("Sélection : " ~ issue["key"].str ~ " · " ~ issue["kind"].str ~ " — " ~ issue["msg"].str ~ "\n");
-        if (!issue["proposedStats"].isNull)
-            write("Après correction : " ~ issue["proposedStats"]["score"].integer.to!string ~ "%  " ~ bar(cast(int)issue["proposedStats"]["score"].integer) ~ "\n");
-        else write("Correction automatique indisponible.\n");
-        write("n : autre anomalie · c : accepter · v : vérifier\n");
+        write("Sélection : " ~ issue.key() ~ " · " ~ issue.kind ~ " — " ~ issue.msg ~ "\n");
+        try
+        {
+            auto proposed = fix(base, rows, issue);
+            write("Après correction : " ~ stats(proposed)["score"].integer.to!string ~ "%  " ~ bar(cast(int)stats(proposed)["score"].integer) ~ "\n");
+            write("Appuyez sur c pour accepter ou v pour journaliser une vérification.\n");
+        }
+        catch (ApiError e) { write("Correction automatique indisponible : " ~ e.msg ~ "\n"); }
     }
     else write("Aucune anomalie active. Sélectionnez un scénario et appuyez sur Entrée.\n");
 }
 
 /// ASCII raster of the web memory-space canvas, projected from the live archive rows.
-private void drawMap(Invention[] rows, JSONValue findings)
+private void drawMap(Invention[] rows)
 {
     enum int width = 71;
     enum int height = 17;
@@ -341,7 +285,7 @@ private void drawMap(Invention[] rows, JSONValue findings)
         if (grid[y][x] == ' ') grid[y][x] = '+';
     }
 
-    auto issues = findings.array;
+    auto issues = inspect(rows);
     foreach (i, row; rows)
     {
         double yy = 1.0 - 2.0 * (i + 0.5) / rows.length;
@@ -351,7 +295,7 @@ private void drawMap(Invention[] rows, JSONValue findings)
         int y = cast(int) round(height / 2.0 + yy * 6.0);
         if (x < 0 || x >= width || y < 0 || y >= height) continue;
         bool bad;
-        foreach (issue; issues) if (issue["i"].integer == cast(long)i) { bad = true; break; }
+        foreach (issue; issues) if (issue.i == i) { bad = true; break; }
         grid[y][x] = bad ? 'X' : (row.type == "futur" ? '*' : 'O');
     }
 
@@ -370,6 +314,32 @@ private void drawMap(Invention[] rows, JSONValue findings)
         write("\n");
     }
     write("\n  O archive historique   * projection fictive   X anomalie active\n");
+}
+
+private void decide(Invention[] base, Invention[] rows, string scenario, bool accept, ref string notice)
+{
+    if (!scenario.length) { notice = "Choisissez d'abord un scénario dans Data Detective."; return; }
+    try
+    {
+        auto issues = inspect(rows);
+        if (!issues.length) { notice = "Aucune anomalie active."; return; }
+        auto issue = issues[0];
+        auto proposed = accept ? fix(base, rows, issue) : rows;
+        JSONValue decision;
+        decision["date"] = Clock.currTime().toISOExtString();
+        decision["action"] = accept ? "Correction acceptée" : "À vérifier";
+        decision["scenario"] = scenario;
+        decision["kind"] = issue.kind;
+        decision["title"] = rows[issue.i].title;
+        decision["reason"] = accept ? "Correction acceptée depuis le TUI." : "Mise en attente depuis le TUI.";
+        decision["before"] = stats(rows);
+        decision["after"] = stats(proposed);
+        decision["original"] = rows[issue.i].toJson();
+        decision["proposed"] = accept ? asJson(proposed) : JSONValue(null);
+        appendDecision(decision);
+        notice = (accept ? "Correction enregistrée" : "Décision mise en attente") ~ " : " ~ rows[issue.i].title;
+    }
+    catch (ApiError e) { notice = e.msg; }
 }
 
 private string bar(int score)
