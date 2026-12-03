@@ -24,6 +24,7 @@ Le back-end n'est pas un simple serveur de fichiers : D prend en charge les règ
 flowchart TD
     W[Navigateur : catalogue et laboratoire partagé] --> R[app.d / routeur HTTP]
     C[curl : terminal ANSI] --> R
+    U[TUI interactif POSIX] --> R
     R --> A[Contrôleur API]
     R --> T[Contrôleurs terminal]
     A --> S[Services D]
@@ -51,6 +52,7 @@ flowchart TD
 | `source/terminal/core/store.d` | Adaptation de l'état D pour les écrans terminal |
 | `source/terminal/core/models.d`, `rules.d` | Types et utilitaires de présentation/prévisualisation du terminal |
 | `source/terminal/screens/`, `render/` | Écrans, couleurs, alignement, radar |
+| `source/terminal/tui.d`, `api_client.d` | TUI clavier et client HTTP D sans écriture directe des fichiers |
 | `public/` | Interfaces, scripts, styles, atlas WebP |
 
 Les contrôleurs délèguent les mutations communes à `changeSimulation` et les votes à `voteFor`. Le terminal conserve ses types et utilitaires de rendu, mais ne dispose plus d'un stockage de simulation indépendant.
@@ -113,3 +115,7 @@ La V11 charge le catalogue via /api/inventions. Ses démonstrations autonomes re
 Le workflow [Backend D, run 47205520090](https://github.com/jonasluap/nuit-info/actions/runs/47205520090) a validé sur `732f0f2` : construction Docker, tests D de sélection et restauration, tests HTTP et terminal (largeur sans ANSI et délai), tests JS de Donya. Voir [le guide de tests et de déploiement](deploiement.md).
 
 À vérifier avant remise : intégration finale de Manal, fusion vers main, hébergement public HTTPS, tests externes et vérification manuelle de la galerie/NOVA sur les navigateurs cibles. Le README de racine constitue la synthèse courte pour SMAO#LAB ; ce document complète sa description technique.
+
+## 8. TUI interactif de Younais
+
+Le mode `--tui` est une application cliente D utilisant libcurl via la bibliothèque standard. Il lit le catalogue et les propositions calculées par le serveur, envoie les décisions motivées avec la révision affichée et les votes par HTTP. Le serveur demeure l'unique propriétaire du stockage. L'interface se rafraîchit après chaque touche ou environ deux secondes d'inactivité. En cas de panne, aucune mutation locale de secours n'est effectuée. Les tests de la version précédente restent référencés ci-dessus ; voir la CI du nouveau commit pour la validation du TUI.

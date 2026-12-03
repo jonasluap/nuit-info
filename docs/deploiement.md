@@ -2,7 +2,7 @@
 
 ## 1. Installation locale (Linux)
 
-Installer un compilateur D (LDC), DUB et les bibliothèques de développement OpenSSL/zlib. Git, curl, Python 3 et Node.js sont nécessaires pour récupérer et tester le projet. Docker est une alternative pour construire et exécuter le serveur.
+Installer un compilateur D (LDC), DUB et les bibliothèques de développement OpenSSL/zlib/libcurl (par exemple `libcurl4-openssl-dev` sous Ubuntu). Git, curl, Python 3 et Node.js sont nécessaires pour récupérer et tester le projet. Docker est une alternative pour construire et exécuter le serveur.
 
 Depuis la racine du dépôt, sur la branche intégrée :
 ```bash
@@ -64,7 +64,7 @@ curl -fsS http://localhost:8080/api/health
 docker logs humanity2046
 ```
 
-Le Dockerfile construit avec Ubuntu 26.04, LDC et DUB en mode release, puis démarre l'exécutable en utilisateur non-root (UID/GID 10001). Le volume persistant conserve les votes et décisions. Ne pas supprimer le volume lors d'une mise à jour. Pour arrêter le conteneur : `docker stop humanity2046`. Pour remplacer l'image, supprimer le conteneur arrêté, reconstruire et relancer avec le même volume.
+Le Dockerfile construit avec Ubuntu 26.04, LDC, DUB et libcurl en mode release, puis démarre l'exécutable en utilisateur non-root (UID/GID 10001). Le volume persistant conserve les votes et décisions. Ne pas supprimer le volume lors d'une mise à jour. Pour arrêter le conteneur : `docker stop humanity2046`. Pour remplacer l'image, supprimer le conteneur arrêté, reconstruire et relancer avec le même volume.
 
 ## 4. Configuration d'hébergement
 
@@ -92,3 +92,7 @@ Sauvegarder le répertoire d'état avant une mise à jour. Sur un serveur de dé
 - [ ] Maintenir le site accessible jusqu'à la date exigée (11 décembre selon le cahier d'équipe).
 
 État au 3 décembre 2026 : la CI du code intégré est verte ; l'URL publique, la fusion finale et la validation externe ne sont pas établies dans le dépôt consulté.
+
+## 6. Test du TUI
+
+Avec le serveur de test démarré, compiler le binaire puis utiliser `python3 tests/tui_smoke.py`. Le script ouvre un pseudo-terminal POSIX et vérifie que le TUI crée une mission commune, journalise une décision motivée et ajoute un vote via HTTP. Il utilise `TUI_CMD` (par défaut `./nuit-info --tui`) et `TEST_URL` pour les vérifications. Le client TUI utilise `HUMANITY_URL`, sinon localhost et PORT. Le test écrit dans l'état : utiliser un serveur de test uniquement.

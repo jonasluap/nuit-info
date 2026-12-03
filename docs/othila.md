@@ -53,3 +53,17 @@ Recharger /archives.html pour vérifier le compteur commun.
 Le test HTTP automatisé vérifie des écrans en text/plain, leur largeur de 80 caractères visibles au maximum (hors séquences ANSI), leur lecture avec un délai de 10 secondes, les votes et une mutation curl visible dans l'API. Il ne valide pas à lui seul le comportement de chaque terminal Unicode, la latence du site public, les liens longs ou le rafraîchissement visuel dans le navigateur.
 
 Selon le cahier d'équipe, l'accueil curl à la racine, les trois écrans minimum, l'interaction commune, l'accès sans compte et le maintien en ligne jusqu'au 11 décembre sont à contrôler avant le rendu. La fiche officielle et les modalités de dépôt priment sur ce guide. L'URL publique n'est pas encore confirmée.
+
+## Bonus : interface TUI interactive (POSIX)
+
+Le TUI est complémentaire au défi curl : il ne remplace pas l'accueil HTTP. Démarrer le serveur D puis, dans un autre terminal :
+
+```bash
+dub run --compiler=ldc2 -- --tui
+# Ou, depuis le binaire compilé :
+./nuit-info --tui
+# Serveur distant (remplacer par l'URL réelle) :
+HUMANITY_URL=https://votre-site.example ./nuit-info --tui
+```
+
+Touches 1–8 / gauche-droite : pages ; haut-bas : sélection ; 7 puis Entrée : mission ; n : anomalie suivante ; c/v : corriger/mettre à vérifier, saisir une justification ; 6 puis + : vote ; r : réinitialiser la simulation commune ; q ou Ctrl+C : quitter. Les décisions, missions et votes sont transmis à l'API D, avec vérification de révision pour les corrections. Le journal est visible via /journal et le navigateur. Les mutations ne sont pas disponibles si le serveur est hors ligne. Le TUI s'actualise environ toutes les deux secondes, hors saisie d'un motif. Aucun deuxième processus ne doit écrire directement dans STATE_DIR.

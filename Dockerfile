@@ -1,6 +1,6 @@
 FROM ubuntu:26.04
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    ldc dub build-essential libssl-dev zlib1g-dev ca-certificates \
+    ldc dub build-essential libssl-dev zlib1g-dev libcurl4-openssl-dev ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY dub.json dub.selections.json ./
