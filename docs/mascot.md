@@ -1,0 +1,2 @@
+# NOVA
+Ajouter les liens vers css/mascot.css et js/mascot.js (defer) sur les pages du musée, en adaptant les chemins. Le script crée son propre composant. Événements : document.dispatchEvent(new CustomEvent('nova:context',{detail:'future'})); autres valeurs : anomaly, corrected, review, welcome. Préférences locales : réduction, désactivation, fréquence. La mascotte démarre réduite et s'ouvre sur anomalie en mode normal ou bavard. Tester clavier, mobile et réduction des animations.

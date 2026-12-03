@@ -1,0 +1,6 @@
+# Data Detective — Mission 2046
+Quatre scénarios reproductibles : doublon, date hors période, source historique absente, projection mal classée. Les règles contrôlent la cohérence, pas la vérité historique. Une mission à la fois ; une décision motivée est journalisée. Pour passer à une autre mission après mise en attente, corriger l'anomalie ou réinitialiser (efface le journal, exportez-le avant). Les corrections s'appuient sur le JSON de référence. Les données simulées restent locales.
+## Intégration D à valider avec Jonas
+GET /api/inventions : tableau des archives (id, title, year, category, description, source, type). POST /api/corrections : décision motivée, identifiant, règle, version de référence ; le serveur valide et recalcule les statistiques. GET /api/history : journal. Ces routes sont proposées, pas encore connectées. Garder les simulations séparées des données publiques. Le musée et curl doivent lire le même stockage serveur pour les corrections réelles.
+
+V3 : chaque mission repart de la référence initiale, conserve le journal et consigne une simulation quittée si des anomalies restent. Réinitialiser ne supprime plus le journal. Le score mesure les lignes conformes, pas le nombre de règles réussies. Les anomalies de date hors période ne déclenchent plus la règle de classification.
