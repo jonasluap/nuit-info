@@ -35,7 +35,7 @@ private string baseUrl(HTTPServerRequest req)
             host = "localhost:8080";
             break;
         }
-    auto secure = req.ssl || req.headers.get("X-Forwarded-Proto", "").toLower == "https";
+    auto secure = req.headers.get("X-Forwarded-Proto", "").toLower == "https";
     return (secure ? "https://" : "http://") ~ host;
 }
 

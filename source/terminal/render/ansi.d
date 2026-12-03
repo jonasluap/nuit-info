@@ -98,7 +98,7 @@ string truncateVisible(string text, size_t maxCols, string suffix = "…") pure
     if (maxCols >= suffixW)
         buf.put(suffix);
     if (sawEsc)
-        buf.put(Ansi.reset);
+        buf.put(cast(string) Ansi.reset);
     return buf.data;
 }
 
