@@ -11,6 +11,7 @@ import repositories.invention_repository : getAllInventions;
 import repositories.state_repository : getHistory, appendDecision, getVotes, addVote;
 import services.invention_service;
 import services.anomaly_service;
+import services.simulation_service : sharedSnapshot, changeSimulation;
 
 long number(string input, string name)
 {
@@ -61,36 +62,14 @@ JSONValue voteFor(long id)
     return result;
 }
 
-private JSONValue decide(HTTPServerRequest req, Invention[] base)
+private JSONValue decide(HTTPServerRequest req)
 {
-    auto scenario = field(req, "scenario");
-    auto key = field(req, "key");
     auto choice = field(req, "decision");
-    auto reason = field(req, "reason").strip;
     if (choice != "accept" && choice != "review")
         throw new ApiError(400, "Décision attendue : accept ou review.");
-    if (!reason.length || reason.length > 1000)
-        throw new ApiError(400, "Justification obligatoire (1000 octets maximum).");
-
-    auto rows = simulate(base, scenario);
-    auto issue = findFinding(rows, key);
-    auto next = choice == "accept" ? fix(base, rows, issue) : rows;
-
-    JSONValue decision;
-    decision["date"] = Clock.currTime().toISOExtString();
-    decision["action"] = choice == "accept" ? "Correction acceptée" : "À vérifier";
-    decision["scenario"] = scenario;
-    decision["kind"] = issue.kind;
-    decision["title"] = rows[issue.i].title;
-    decision["reason"] = reason;
-    decision["before"] = stats(rows);
-    decision["after"] = stats(next);
-    decision["original"] = rows[issue.i].toJson();
-    decision["proposed"] = choice == "accept" ? asJson(next) : JSONValue(null);
-    appendDecision(decision);
-    auto result = snapshot(base, next);
-    result["decision"] = decision;
-    return result;
+    auto rev = field(req, "revision");
+    return changeSimulation(choice, field(req, "scenario"), field(req, "key"),
+        field(req, "reason"), rev.length ? number(rev, "Révision") : -1L);
 }
 
 void api(HTTPServerRequest req, HTTPServerResponse res)
@@ -142,9 +121,13 @@ void api(HTTPServerRequest req, HTTPServerResponse res)
             case "/api/stats": sendJson(res, stats(rows)); break;
             case "/api/anomalies":
                 auto scenario = req.query.get("scenario", "");
-                sendJson(res, snapshot(rows, simulate(rows, scenario)));
+                sendJson(res, scenario.length ? snapshot(rows, simulate(rows, scenario)) : sharedSnapshot());
                 break;
-            case "/api/corrections": sendJson(res, decide(req, rows), 201); break;
+            case "/api/simulation":
+                auto scenario = field(req, "scenario");
+                sendJson(res, changeSimulation(scenario == "none" ? "reset" : "activate", scenario));
+                break;
+            case "/api/corrections": sendJson(res, decide(req), 201); break;
             default: throw new ApiError(404, "Route inconnue.");
         }
     }
