@@ -32,3 +32,5 @@ La simulation est reconstruite par le serveur à partir des archives originales 
 Terminal : GET /, /inventions, /timeline, /categories, /stats, /votes ; POST /votes avec id. Le navigateur a accès à /archives.html, avec filtres et votes synchronisés. Si public/index.html existe, il devient l'accueil web.
 
 Déploiement : configurer PORT, BIND_ADDRESS=0.0.0.0 et STATE_DIR, volume persistant ; une seule instance. Hébergement public et HTTPS à configurer ; conserver en ligne jusqu'au 11 décembre 2026. Vérifier depuis un réseau externe. Ne pas saisir de données personnelles dans les motifs publics.
+
+L'interface Data Detective appelle désormais les API D pour toutes les missions, les propositions et les décisions. Le journal est chargé du serveur à chaque ouverture ; la simulation repart du catalogue de référence au rechargement. NOVA et la cartographie conservent leurs événements JavaScript.

@@ -45,6 +45,8 @@ key = str(first["id"])
 before = request("/api/votes").get(key, 0)
 assert request("/api/votes", {"id": key}, expected=201)["votes"] == before + 1
 assert request("/api/votes").get(key) == before + 1
+assert "VOTE ENREGISTRÉ" in request("/votes", {"id": key}, raw=True)
+assert request("/api/votes").get(key) == before + 2
 for path in ("/", "/inventions", "/timeline", "/categories", "/stats", "/votes"):
     assert "HUMANITY 2046" in request(path, raw=True)
 print("Tests HTTP réussis")

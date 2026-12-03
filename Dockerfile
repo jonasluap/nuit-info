@@ -7,7 +7,7 @@ COPY dub.json dub.selections.json ./
 COPY source ./source
 RUN dub build --compiler=ldc2 --build=release
 COPY public ./public
-COPY data/inventions.json ./data/inventions.json
+COPY data ./data
 RUN mkdir -p /app/data/runtime && chown -R 10001:10001 /app/data/runtime
 USER 10001:10001
 ENV PORT=8080 BIND_ADDRESS=0.0.0.0 STATE_DIR=/app/data/runtime

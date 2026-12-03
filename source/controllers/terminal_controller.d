@@ -6,8 +6,6 @@ import std.uni : toLower;
 import std.conv : to;
 import std.file : exists;
 import std.json : JSONValue;
-import std.string : strip;
-import std.array : split;
 import repositories.invention_repository : getAllInventions;
 import repositories.state_repository : getVotes;
 import services.invention_service;
