@@ -1,0 +1,110 @@
+[
+  {
+    "id": 1,
+    "title": "Twitter",
+    "year": 2006,
+    "category": "Communication",
+    "description": "Lancement du service de microblogging.",
+    "source": "https://www.britannica.com/topic/Twitter",
+    "type": "historique"
+  },
+  {
+    "id": 2,
+    "title": "Premier iPhone",
+    "year": 2007,
+    "category": "Technologie",
+    "description": "Présentation du premier iPhone par Apple.",
+    "source": "https://www.apple.com/newsroom/2007/01/09Apple-Reinvents-the-Phone-with-iPhone/",
+    "type": "historique"
+  },
+  {
+    "id": 3,
+    "title": "Curiosity sur Mars",
+    "year": 2012,
+    "category": "Espace",
+    "description": "Le rover Curiosity atteint Mars.",
+    "source": "https://science.nasa.gov/mission/msl-curiosity/",
+    "type": "historique"
+  },
+  {
+    "id": 4,
+    "title": "Détection des ondes gravitationnelles",
+    "year": 2015,
+    "category": "Science",
+    "description": "Première détection directe, annoncée en 2016.",
+    "source": "https://www.ligo.caltech.edu/page/press-release-gw150914",
+    "type": "historique"
+  },
+  {
+    "id": 5,
+    "title": "Première image d’un trou noir",
+    "year": 2019,
+    "category": "Science",
+    "description": "Le réseau EHT révèle une image de M87*.",
+    "source": "https://eventhorizontelescope.org/",
+    "type": "historique"
+  },
+  {
+    "id": 6,
+    "title": "Télescope James Webb",
+    "year": 2021,
+    "category": "Espace",
+    "description": "Lancement du télescope spatial Webb.",
+    "source": "https://science.nasa.gov/mission/webb/",
+    "type": "historique"
+  },
+  {
+    "id": 7,
+    "title": "Premières images de Webb",
+    "year": 2022,
+    "category": "Espace",
+    "description": "Publication des premières images scientifiques.",
+    "source": "https://science.nasa.gov/mission/webb/",
+    "type": "historique"
+  },
+  {
+    "id": 8,
+    "title": "Retour des échantillons de Bennu",
+    "year": 2023,
+    "category": "Espace",
+    "description": "OSIRIS-REx rapporte des échantillons sur Terre.",
+    "source": "https://science.nasa.gov/mission/osiris-rex/",
+    "type": "historique"
+  },
+  {
+    "id": 9,
+    "title": "Quartiers à énergie partagée",
+    "year": 2030,
+    "category": "Énergie",
+    "description": "Scénario fictif de réseaux énergétiques locaux.",
+    "source": null,
+    "type": "futur"
+  },
+  {
+    "id": 10,
+    "title": "Récifs restaurés par robots",
+    "year": 2035,
+    "category": "Environnement",
+    "description": "Scénario fictif de restauration marine assistée.",
+    "source": null,
+    "type": "futur"
+  },
+  {
+    "id": 11,
+    "title": "Serres lunaires autonomes",
+    "year": 2040,
+    "category": "Espace",
+    "description": "Scénario fictif de culture en milieu lunaire.",
+    "source": null,
+    "type": "futur"
+  },
+  {
+    "id": 12,
+    "title": "Bibliothèque universelle immersive",
+    "year": 2046,
+    "category": "Technologie",
+    "description": "Scénario fictif de transmission des connaissances.",
+    "source": null,
+    "type": "futur"
+  }
+]
