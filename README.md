@@ -1,3 +1,4 @@
+<<<<<<< Updated upstream
 # Humanity 2046 — SMAO#LAB
 
 Musée numérique des réussites humaines (2006–2046). Les archives futures sont des projections fictives. Le serveur HTTP et la logique métier sont en **D**, avec Vibe.d ; le navigateur utilise HTML, CSS et JavaScript.
@@ -13,3 +14,46 @@ Validation des paramètres, erreurs HTTP explicites, archives originales intacte
 
 ## Défis
 D : logique métier et serveur ; curl : accueil et écrans texte, votes partagés ; Data Detective : simulations et journal calculés par D ; interface de Donya et musée/Decathlon : intégration collective. Les réglages de NOVA restent côté navigateur. 
+=======
+# Humanity 2046
+
+Serveur et version terminal écrits en **D** avec vibe.d. Le navigateur conserve
+son interface existante. Les requêtes `curl` reçoivent du texte UTF-8 en
+`text/plain`; les pages web continuent de recevoir les fichiers de `public/`.
+
+## Lancer le serveur
+
+Depuis la racine du dépôt, avec DMD ou LDC et DUB installés :
+
+```sh
+dub run
+```
+
+Le serveur écoute sur `0.0.0.0` et utilise le port `8080`, ou la variable
+`PORT` fournie par l'hébergeur. Il doit être lancé depuis la racine pour lire
+`data/inventions.json` et servir `public/`.
+
+## Parcours terminal
+
+```sh
+curl -sL http://localhost:8080/
+curl -sL http://localhost:8080/archives
+curl -sL http://localhost:8080/archives/3
+curl -sL http://localhost:8080/missions
+curl -sL http://localhost:8080/journal
+curl -sL http://localhost:8080/scan
+```
+
+L'accueil contient aussi les commandes d'interaction. Exemple :
+
+```sh
+curl -sL -d 'mission=date' http://localhost:8080/missions
+curl -sL -d 'action=accept&reason=Correction+validee' http://localhost:8080/missions/fix
+curl -sL http://localhost:8080/journal
+curl -sL -X POST http://localhost:8080/reset
+```
+
+Les changements sont partagés dans l'état du serveur et persistés dans
+`data/runtime-state.json`. Les routes JSON `/api/inventions`, `/api/history` et
+`/data/inventions.json` exposent également cet état courant.
+>>>>>>> Stashed changes
