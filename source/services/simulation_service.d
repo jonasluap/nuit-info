@@ -30,12 +30,19 @@ private Invention[] decodeRows(JSONValue value)
 private JSONValue readCurrent(Invention[] base)
 {
     auto state = loadSimulation();
-    if (state.isNull)
+    auto reference = asJson(base);
+    // Reset only the simulation when the reference catalogue changes; keep the journal.
+    if (state.isNull || !("reference" in state.object) ||
+        state["reference"] != reference)
     {
-        state["rows"] = asJson(base);
+        auto history = getHistory();
+        long revision = state.isNull ? 0L : state["revision"].integer + 1;
+        state = JSONValue.emptyObject;
+        state["reference"] = reference;
+        state["rows"] = reference;
         state["active"] = "";
-        state["revision"] = 0;
-        state["history"] = getHistory();
+        state["revision"] = revision;
+        state["history"] = history;
     }
     return state;
 }

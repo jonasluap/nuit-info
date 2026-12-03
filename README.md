@@ -17,7 +17,7 @@ curl -sL -d 'mission=date' http://localhost:8080/missions
 curl -sL -d 'action=accept&reason=Date+corrigee' http://localhost:8080/missions/fix
 curl -sL http://localhost:8080/journal
 ```
-Data Detective : /data-detective.html ; musée : /archives.html (ou /index.html si disponible). Le front interroge le même état serveur que le terminal. NOVA conserve ses préférences dans le navigateur. Decathlon : intégration collective.
+Galerie V11 : /future-2045.html ; atelier autonome avancé : /data-detective.html ; atelier D partagé avec curl : /shared-detective.html ; catalogue/votes : /archives.html. Les démonstrations autonomes restent isolées ; le laboratoire partagé et curl utilisent le même état D. NOVA conserve ses préférences dans le navigateur. Decathlon : intégration collective.
 
 ## Tests
 `ldc2 -unittest -main -Isource source/models/invention.d source/services/invention_service.d source/services/anomaly_service.d -of=/tmp/humanity-tests && /tmp/humanity-tests`. Tests HTTP : démarrer avec `STATE_DIR=/tmp/humanity-test-state dub run --compiler=ldc2`, puis `python3 tests/smoke.py`. Voir [contrat API](docs/backend-api.md). GitHub Actions compile et teste Docker.

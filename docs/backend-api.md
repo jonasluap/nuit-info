@@ -36,3 +36,6 @@ Déploiement : configurer PORT, BIND_ADDRESS=0.0.0.0 et STATE_DIR, volume persis
 L'interface Data Detective appelle désormais les API D pour toutes les missions, les propositions et les décisions. Le journal est chargé du serveur à chaque ouverture ; la simulation active est conservée au rechargement. NOVA et la cartographie conservent leurs événements JavaScript.
 
 Terminal ANSI : /archives, /archives/:id, /missions, /journal, /scan, /scan/live ; POST /missions (mission), /missions/fix (action, reason, key facultative), /reset. Le navigateur se synchronise toutes les 2,5 secondes lorsqu'il est visible.
+
+## Intégration Donya V11
+Le catalogue passe à 24 archives. Les pages /future-2045.html et /data-detective.html chargent la référence via /api/inventions et affichent l'état du laboratoire D. Le moteur avancé JS et les incidents autonomes restent locaux (import, annulation et restauration), sans écrire dans l'état collectif. /shared-detective.html conserve les quatre missions D synchronisées avec curl. Un changement du catalogue réinitialise la simulation active mais conserve le journal et les votes. L'accueil sans index est la galerie 2045.

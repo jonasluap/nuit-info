@@ -26,7 +26,8 @@ def request(path, fields=None, expected=200, raw=False):
 
 assert request("/api/health")["status"] == "ok"
 rows = request("/api/inventions")
-assert rows and request("/api/stats")["total"] == len(rows)
+assert len(rows) == 24 and request("/api/stats")["total"] == len(rows)
+assert request("/api/inventions/24")["type"] == "futur"
 first = rows[0]
 assert request("/api/inventions/" + str(first["id"]))["id"] == first["id"]
 assert request("/api/inventions?year=not-a-year", expected=400)["error"]
