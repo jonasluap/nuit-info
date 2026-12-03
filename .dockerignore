@@ -1,0 +1,5 @@
+.git
+.dub
+nuit-info
+data/runtime
+*.o

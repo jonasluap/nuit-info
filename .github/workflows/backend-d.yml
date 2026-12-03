@@ -1,0 +1,25 @@
+name: Backend D
+on:
+  push:
+    branches: [feature/jonas, main]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build container
+        run: docker build -t humanity2046 .
+      - name: Unit tests
+        run: |
+          docker run --rm --entrypoint sh humanity2046 -c 'ldc2 -unittest -main -Isource source/models/invention.d source/services/invention_service.d source/services/anomaly_service.d -of=/tmp/humanity-tests && /tmp/humanity-tests'
+      - name: HTTP smoke tests
+        run: |
+          docker run --rm -d --name humanity-test -p 127.0.0.1:8080:8080 humanity2046
+          trap 'docker logs humanity-test; docker stop humanity-test' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8080/api/health && break; sleep 1; done
+          python3 tests/smoke.py

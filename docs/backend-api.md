@@ -1,0 +1,36 @@
+# Contrat API — Humanity 2046
+
+Base locale : http://localhost:8080. JSON UTF-8, les erreurs API renvoient `{"error":"..."}`. Les POST acceptent les formulaires URL-encodés (recommandés) ou JSON. 
+
+| Méthode | Route | Entrées / résultat |
+|---|---|---|
+| GET | /api/health | status |
+| GET | /api/inventions | q, category, year, type (historique/futur), sort (asc/desc) |
+| GET | /api/inventions/:id | objet invention ; 404 si absent |
+| GET | /api/categories | tableau {name,count} |
+| GET | /api/stats | raw,total,unique,errors,score,historical,future,categories,anomalies |
+| GET | /api/anomalies | scenario=duplicate/date/source/type/none ; rows,stats,issues (key,i,kind,msg,proposedRows,proposedStats) |
+| POST | /api/corrections | scenario, key, decision=accept/review, reason ; snapshot corrigé ou conservé + decision |
+| GET | /api/history | tableau des décisions persistantes |
+| GET | /api/votes | objet id → nombre de votes |
+| POST | /api/votes | id ; {id,votes}, HTTP 201 |
+| GET | /data/inventions.json | compatibilité, catalogue original |
+
+Exemples :
+```bash
+curl -s 'http://localhost:8080/api/inventions?category=Espace'
+curl -s 'http://localhost:8080/api/anomalies?scenario=duplicate'
+# Remplacer la clé par celle renvoyée dans issues (12:duplicate pour le corpus initial).
+curl -s -d 'scenario=duplicate&key=12:duplicate&decision=accept&reason=Identifiant%20duplique' http://localhost:8080/api/corrections
+curl -s http://localhost:8080/api/history
+curl -s -d 'id=1' http://localhost:8080/votes
+curl -s http://localhost:8080/votes
+```
+
+La simulation est reconstruite par le serveur à partir des archives originales ; la correction s'applique à la copie de simulation et le journal est persistant. Elle n'altère pas le catalogue de référence. Un nouveau scénario repart de la référence. Le cas type peut produire deux anomalies (classification et source). 
+
+Terminal : GET /, /inventions, /timeline, /categories, /stats, /votes ; POST /votes avec id. Le navigateur a accès à /archives.html, avec filtres et votes synchronisés. Si public/index.html existe, il devient l'accueil web.
+
+Déploiement : configurer PORT, BIND_ADDRESS=0.0.0.0 et STATE_DIR, volume persistant ; une seule instance. Hébergement public et HTTPS à configurer ; conserver en ligne jusqu'au 11 décembre 2026. Vérifier depuis un réseau externe. Ne pas saisir de données personnelles dans les motifs publics.
+
+L'interface Data Detective appelle désormais les API D pour toutes les missions, les propositions et les décisions. Le journal est chargé du serveur à chaque ouverture ; la simulation repart du catalogue de référence au rechargement. NOVA et la cartographie conservent leurs événements JavaScript.
