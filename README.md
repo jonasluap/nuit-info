@@ -1,1 +1,15 @@
-# Humanity 2046
+# Humanity 2046 — SMAO#LAB
+
+Musée numérique des réussites humaines (2006–2046). Les archives futures sont des projections fictives. Le serveur HTTP et la logique métier sont en **D**, avec Vibe.d ; le navigateur utilise HTML, CSS et JavaScript.
+
+## Lancement
+Avec LDC, DUB et OpenSSL : `dub run --compiler=ldc2` depuis la racine. Ouvrir http://localhost:8080. Tests : `dub test --compiler=ldc2`, puis `python3 tests/smoke.py` pendant que le serveur tourne. Voir [contrat API](docs/backend-api.md). Docker : `docker build -t humanity2046 .`, puis `docker run --rm -p 8080:8080 -v humanity-state:/app/data/runtime humanity2046`.
+
+## Conception
+Les modèles D représentent les inventions ; les repositories chargent le JSON et enregistrent les votes et décisions ; les services filtrent, trient, calculent les statistiques, simulent et corrigent les anomalies ; les controllers gèrent les requêtes HTTP et les réponses JSON ou texte. Web et terminal utilisent le même catalogue et les mêmes votes.
+
+## Robustesse et qualité
+Validation des paramètres, erreurs HTTP explicites, archives originales intactes pendant les simulations, journal de décisions et votes persistants. Les écritures sont sérialisées et remplacent atomiquement les fichiers sur Linux. Déploiement mono-instance, volume persistant requis. L'accès public sans compte autorise plusieurs votes par visiteur. Les tests unitaires et HTTP doivent être exécutés sur l'environnement cible avant le rendu.
+
+## Défis
+D : logique métier et serveur ; curl : accueil et écrans texte, votes partagés ; Data Detective : simulations et journal ; interface de Donya et musée/Decathlon : intégration collective. Les réglages de NOVA restent côté navigateur. 

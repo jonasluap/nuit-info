@@ -1,0 +1,50 @@
+"""Tests HTTP sans dépendance. Utiliser un serveur et un STATE_DIR de test."""
+import json
+import os
+import urllib.parse
+import urllib.request
+import urllib.error
+
+BASE = os.environ.get("TEST_URL", "http://127.0.0.1:8080").rstrip("/")
+
+def request(path, fields=None, expected=200, raw=False):
+    data = None if fields is None else urllib.parse.urlencode(fields).encode()
+    req = urllib.request.Request(BASE + path, data=data, headers={"User-Agent": "curl/8.0"})
+    try:
+        response = urllib.request.urlopen(req, timeout=10)
+    except urllib.error.HTTPError as error:
+        response = error
+    with response:
+        assert response.status == expected, (path, response.status, response.read())
+        body = response.read().decode()
+        if raw:
+            assert response.headers.get_content_type() == "text/plain"
+            assert all(len(line) <= 80 for line in body.splitlines())
+            return body
+        return json.loads(body)
+
+assert request("/api/health")["status"] == "ok"
+rows = request("/api/inventions")
+assert rows and request("/api/stats")["total"] == len(rows)
+first = rows[0]
+assert request("/api/inventions/" + str(first["id"]))["id"] == first["id"]
+assert request("/api/inventions?year=not-a-year", expected=400)["error"]
+assert request("/api/inventions/999999999", expected=404)["error"]
+for row in request("/api/inventions?" + urllib.parse.urlencode({"category": first["category"]})):
+    assert row["category"] == first["category"]
+for scenario in ("duplicate", "date", "source", "type"):
+    snapshot = request("/api/anomalies?scenario=" + scenario)
+    finding = next(f for f in snapshot["issues"] if f["kind"] == scenario)
+    assert finding["proposedStats"]["errors"] < snapshot["stats"]["errors"]
+    fields = {"scenario": scenario, "key": finding["key"], "decision": "accept", "reason": "Smoke test"}
+    result = request("/api/corrections", fields, expected=201)
+    assert result["stats"]["errors"] == 0
+    assert result["decision"]["reason"] == "Smoke test"
+assert request("/api/history")[-1]["action"] == "Correction acceptée"
+key = str(first["id"])
+before = request("/api/votes").get(key, 0)
+assert request("/api/votes", {"id": key}, expected=201)["votes"] == before + 1
+assert request("/api/votes").get(key) == before + 1
+for path in ("/", "/inventions", "/timeline", "/categories", "/stats", "/votes"):
+    assert "HUMANITY 2046" in request(path, raw=True)
+print("Tests HTTP réussis")

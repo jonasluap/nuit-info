@@ -1,7 +1,6 @@
 .dub
 docs.json
 __dummy.html
-docs/
 /nuit-info
 nuit-info.so
 nuit-info.dylib
@@ -14,3 +13,5 @@ nuit-info-test-*
 *.o
 *.obj
 *.lst
+/data/runtime/
+__pycache__/
