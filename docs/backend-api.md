@@ -19,7 +19,7 @@ Base locale : http://localhost:8080. JSON UTF-8, les erreurs API renvoient `{"er
 Exemples :
 ```bash
 curl -s 'http://localhost:8080/api/inventions?category=Espace'
-curl -s 'http://localhost:8080/api/anomalies?scenario=duplicate'
+curl -s -d 'scenario=duplicate' http://localhost:8080/api/simulation
 # Remplacer la clé par celle renvoyée dans issues (12:duplicate pour le corpus initial).
 curl -s -d 'scenario=duplicate&key=12:duplicate&decision=accept&reason=Identifiant%20duplique' http://localhost:8080/api/corrections
 curl -s http://localhost:8080/api/history
@@ -27,10 +27,12 @@ curl -s -d 'id=1' http://localhost:8080/votes
 curl -s http://localhost:8080/votes
 ```
 
-La simulation est reconstruite par le serveur à partir des archives originales ; la correction s'applique à la copie de simulation et le journal est persistant. Elle n'altère pas le catalogue de référence. Un nouveau scénario repart de la référence. Le cas type peut produire deux anomalies (classification et source). 
+La simulation partagée est persistée dans data/runtime/simulation.json. POST /api/simulation (scenario=duplicate/date/source/type/none) active ou réinitialise la mission. GET /api/anomalies sans scénario retourne l'état courant, active, revision et history ; avec scénario, aperçu sans mutation. POST /api/corrections agit sur la mission active ; revision (facultative) protège contre une décision obsolète. Le catalogue original reste intact. Le cas type peut produire deux anomalies (classification et source). 
 
 Terminal : GET /, /inventions, /timeline, /categories, /stats, /votes ; POST /votes avec id. Le navigateur a accès à /archives.html, avec filtres et votes synchronisés. Si public/index.html existe, il devient l'accueil web.
 
 Déploiement : configurer PORT, BIND_ADDRESS=0.0.0.0 et STATE_DIR, volume persistant ; une seule instance. Hébergement public et HTTPS à configurer ; conserver en ligne jusqu'au 11 décembre 2026. Vérifier depuis un réseau externe. Ne pas saisir de données personnelles dans les motifs publics.
 
-L'interface Data Detective appelle désormais les API D pour toutes les missions, les propositions et les décisions. Le journal est chargé du serveur à chaque ouverture ; la simulation repart du catalogue de référence au rechargement. NOVA et la cartographie conservent leurs événements JavaScript.
+L'interface Data Detective appelle désormais les API D pour toutes les missions, les propositions et les décisions. Le journal est chargé du serveur à chaque ouverture ; la simulation active est conservée au rechargement. NOVA et la cartographie conservent leurs événements JavaScript.
+
+Terminal ANSI : /archives, /archives/:id, /missions, /journal, /scan, /scan/live ; POST /missions (mission), /missions/fix (action, reason, key facultative), /reset. Le navigateur se synchronise toutes les 2,5 secondes lorsqu'il est visible.

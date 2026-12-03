@@ -31,7 +31,8 @@ private void saveState(string filename, JSONValue value)
 
 JSONValue getHistory()
 {
-    return readState("corrections.json", "[]");
+    auto state = readState("simulation.json", "null");
+    return state.isNull ? readState("corrections.json", "[]") : state["history"];
 }
 
 void appendDecision(JSONValue decision)
@@ -63,4 +64,14 @@ long addVote(long id)
         saveState("votes.json", votes);
         return count;
     }
+}
+
+JSONValue loadSimulation()
+{
+    return readState("simulation.json", "null");
+}
+
+void saveSimulation(JSONValue state)
+{
+    saveState("simulation.json", state);
 }

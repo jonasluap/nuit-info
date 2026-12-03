@@ -8,6 +8,9 @@ import std.path : dirName;
 
 import terminal.core.models;
 import terminal.core.rules;
+import services.simulation_service : sharedSnapshot, changeSimulation;
+import services.invention_service : ApiError, asJson;
+import repositories.invention_repository : getAllInventions;
 
 /// Snapshot returned to both terminal renderers and web JSON APIs.
 struct StateSnapshot
@@ -65,308 +68,86 @@ struct ActionResult
     StateSnapshot snapshot;
 }
 
-/// Thread-safe shared archive store used simultaneously by curl and web clients.
+
+/// Adapter: terminal renderers consume the canonical D simulation, not a second store.
+StateSnapshot terminalSnapshot(JSONValue value)
+{
+    StateSnapshot snap;
+    foreach (item; asJson(getAllInventions()).array)
+        snap.base ~= Invention.fromJSON(item);
+    foreach (item; value["rows"].array)
+        snap.data ~= Invention.fromJSON(item);
+    foreach (item; value["history"].array)
+    {
+        auto entry = HistoryEntry.fromJSON(item);
+        snap.history ~= entry;
+        bool seen = false;
+        foreach (kind; snap.resolvedKinds) if (kind == entry.kind) seen = true;
+        if (!seen && entry.action == "Correction acceptée" && entry.kind.length)
+            snap.resolvedKinds ~= entry.kind;
+    }
+    snap.active = value["active"].str;
+    foreach (item; value["issues"].array)
+        snap.findings ~= Finding(item["key"].str, cast(size_t)item["i"].integer,
+            item["kind"].str, item["msg"].str);
+    snap.stats = Stats.fromJSON(value["stats"]);
+    return snap;
+}
+
 final class ArchiveStore
 {
-    private Mutex mtx;
-    private string basePath;
-    private string statePath;
-    private Invention[] baseRows;
-    private Invention[] dataRows;
-    private HistoryEntry[] historyEntries;
-    private string activeMission;
-
-    this(string baseJsonPath = "data/inventions.json", string runtimeStatePath = "data/runtime-state.json")
-    {
-        mtx = new Mutex();
-        basePath = baseJsonPath;
-        statePath = runtimeStatePath;
-        reloadFromDisk();
-    }
-
-    private string nowIsoUtc() const
-    {
-        return Clock.currTime().toISOExtString();
-    }
-
-    private void loadBaseLocked()
-    {
-        auto raw = readText(basePath);
-        auto parsed = parseJSON(raw);
-        Invention[] loaded;
-        foreach (item; parsed.array)
-            loaded ~= Invention.fromJSON(item);
-        baseRows = loaded;
-    }
-
-    private void loadRuntimeLocked()
-    {
-        dataRows = cloneRows(baseRows);
-        historyEntries = [];
-        activeMission = "";
-
-        if (!exists(statePath))
-            return;
-
-        try
-        {
-            auto parsed = parseJSON(readText(statePath));
-            if ("data" in parsed && parsed["data"].type == JSONType.array)
-            {
-                Invention[] loadedData;
-                foreach (item; parsed["data"].array)
-                    loadedData ~= Invention.fromJSON(item);
-                dataRows = loadedData;
-            }
-            if ("history" in parsed && parsed["history"].type == JSONType.array)
-            {
-                HistoryEntry[] loadedHist;
-                foreach (item; parsed["history"].array)
-                    loadedHist ~= HistoryEntry.fromJSON(item);
-                historyEntries = loadedHist;
-            }
-            if ("active" in parsed && parsed["active"].type == JSONType.string)
-                activeMission = parsed["active"].str;
-        }
-        catch (Exception)
-        {
-            // Fall back cleanly to baseRows if runtime file was corrupted.
-            dataRows = cloneRows(baseRows);
-            historyEntries = [];
-            activeMission = "";
-        }
-    }
-
-    private void persistLocked()
-    {
-        JSONValue obj = JSONValue.emptyObject;
-        JSONValue[] dataArr;
-        foreach (const ref r; dataRows)
-            dataArr ~= r.toJSON();
-        obj["data"] = JSONValue(dataArr);
-
-        JSONValue[] histArr;
-        foreach (const ref h; historyEntries)
-            histArr ~= h.toJSON();
-        obj["history"] = JSONValue(histArr);
-
-        obj["active"] = activeMission;
-
-        auto dir = dirName(statePath);
-        if (dir.length > 0 && !exists(dir))
-            mkdirRecurse(dir);
-        write(statePath, obj.toPrettyString());
-    }
-
-    private StateSnapshot snapshotLocked() const
-    {
-        StateSnapshot snap;
-        snap.base = cloneRows(baseRows);
-        snap.data = cloneRows(dataRows);
-        snap.history = historyEntries.dup;
-        snap.active = activeMission;
-        snap.findings = inspectRows(dataRows);
-        snap.stats = computeStats(dataRows);
-
-        bool[string] resolvedSet;
-        foreach (const ref h; historyEntries)
-        {
-            if (h.action == "Correction acceptée" && h.kind.length > 0)
-                resolvedSet[h.kind] = true;
-        }
-        foreach (k, _; resolvedSet)
-            snap.resolvedKinds ~= k;
-
-        return snap;
-    }
-
-    void reloadFromDisk()
-    {
-        synchronized (mtx)
-        {
-            loadBaseLocked();
-            loadRuntimeLocked();
-        }
-    }
-
-    string referenceJsonText()
-    {
-        synchronized (mtx)
-        {
-            return readText(basePath);
-        }
-    }
-
     StateSnapshot snapshot()
     {
-        synchronized (mtx)
-        {
-            return snapshotLocked();
-        }
+        return terminalSnapshot(sharedSnapshot());
     }
 
-    /// Activate one of the four anomaly missions on the shared server dataset.
+    private ActionResult action(string operation, string scenario = "", string key = "",
+        string reason = "", long revision = -1)
+    {
+        ActionResult result;
+        try
+        {
+            auto before = sharedSnapshot();
+            result.before = Stats.fromJSON(before["stats"]);
+            auto after = changeSimulation(operation, scenario, key, reason, revision);
+            result.snapshot = terminalSnapshot(after);
+            result.after = result.snapshot.stats;
+            result.ok = true;
+            result.actionKind = operation == "activate" ? "mission" : operation;
+            result.message = operation == "activate" ? "Mission activée : " ~ scenario
+                : operation == "reset" ? "Simulation réinitialisée · journal conservé."
+                : operation == "accept" ? "Correction acceptée et journalisée."
+                : "Anomalie laissée à vérifier.";
+        }
+        catch (ApiError e)
+        {
+            result.error = e.msg;
+            result.snapshot = snapshot();
+        }
+        return result;
+    }
+
     ActionResult activateMission(string rawKind)
     {
-        synchronized (mtx)
-        {
-            ActionResult res;
-            string kind = normalizeMissionKind(rawKind);
-            MissionDef mdef;
-            if (kind.length == 0 || !findMissionDef(kind, mdef))
-            {
-                res.ok = false;
-                res.error = "Mission inconnue. Valeurs : duplicate, date, source, type (ou 1..4).";
-                res.snapshot = snapshotLocked();
-                return res;
-            }
-
-            auto prevStats = computeStats(dataRows);
-            auto prevFindings = inspectRows(dataRows);
-            if (prevFindings.length > 0)
-            {
-                historyEntries ~= HistoryEntry(
-                    nowIsoUtc(),
-                    "Simulation quittée",
-                    activeMission.length > 0 ? activeMission : "Enquête précédente",
-                    "",
-                    "Nouvelle mission sélectionnée ; copie de simulation remplacée.",
-                    prevStats,
-                    computeStats(baseRows)
-                );
-            }
-
-            Invention[] nextData;
-            if (!injectScenario(baseRows, kind, nextData))
-            {
-                res.ok = false;
-                res.error = "Impossible d'injecter ce scénario dans les archives.";
-                res.snapshot = snapshotLocked();
-                return res;
-            }
-
-            dataRows = nextData;
-            activeMission = kind;
-            persistLocked();
-
-            auto afterStats = computeStats(dataRows);
-            res.ok = true;
-            res.actionKind = "mission";
-            res.targetTitle = mdef.code ~ " · " ~ mdef.title;
-            res.before = prevStats;
-            res.after = afterStats;
-            res.message = "Scénario simulé : " ~ mdef.code ~ " · " ~ mdef.title;
-            res.snapshot = snapshotLocked();
-            return res;
-        }
+        return action("activate", normalizeMissionKind(rawKind));
     }
 
-    /// Apply a correction ("accept") or mark an anomaly for review ("review").
     ActionResult submitDecision(string keyOrKind, bool accept, string reason)
     {
-        synchronized (mtx)
+        auto state = sharedSnapshot();
+        string key;
+        foreach (item; state["issues"].array)
         {
-            ActionResult res;
-            auto findings = inspectRows(dataRows);
-            if (findings.length == 0)
+            if (!keyOrKind.length || item["key"].str == keyOrKind || item["kind"].str == keyOrKind)
             {
-                res.ok = false;
-                res.error = "Aucune anomalie active. Lancez d'abord une mission (ex: mission=date).";
-                res.snapshot = snapshotLocked();
-                return res;
+                if (accept && item["proposedRows"].isNull) continue;
+                key = item["key"].str;
+                break;
             }
-
-            Finding target = findings[0];
-            if (keyOrKind.length > 0)
-            {
-                bool matched = false;
-                foreach (const ref f; findings)
-                {
-                    if (f.key == keyOrKind || f.kind == keyOrKind)
-                    {
-                        target = f;
-                        matched = true;
-                        break;
-                    }
-                }
-                if (!matched)
-                {
-                    res.ok = false;
-                    res.error = "Anomalie introuvable pour la clé demandée.";
-                    res.snapshot = snapshotLocked();
-                    return res;
-                }
-            }
-
-            string cleanReason = reason.length > 0
-                ? reason
-                : (accept ? "Correction validée depuis le terminal CLI." : "Signalement mis en attente depuis le terminal CLI.");
-
-            auto beforeStats = computeStats(dataRows);
-            Invention[] nextRows;
-            if (accept)
-            {
-                if (!applyFix(dataRows, baseRows, target, nextRows))
-                {
-                    res.ok = false;
-                    res.error = "Impossible de corriger automatiquement cette archive.";
-                    res.snapshot = snapshotLocked();
-                    return res;
-                }
-            }
-            else
-            {
-                nextRows = cloneRows(dataRows);
-            }
-
-            auto afterStats = computeStats(nextRows);
-            string targetTitle = dataRows[target.index].title;
-
-            historyEntries ~= HistoryEntry(
-                nowIsoUtc(),
-                accept ? "Correction acceptée" : "À vérifier",
-                targetTitle,
-                target.kind,
-                cleanReason,
-                beforeStats,
-                afterStats
-            );
-
-            dataRows = nextRows;
-            persistLocked();
-
-            res.ok = true;
-            res.actionKind = accept ? "accept" : "review";
-            res.targetTitle = targetTitle;
-            res.before = beforeStats;
-            res.after = afterStats;
-            res.message = accept
-                ? "Correction acceptée et journalisée : " ~ targetTitle
-                : "Archive marquée à vérifier : " ~ targetTitle;
-            res.snapshot = snapshotLocked();
-            return res;
         }
+        return action(accept ? "accept" : "review", state["active"].str,
+            key, reason, state["revision"].integer);
     }
 
-    /// Reset active dataset to the reference catalog while keeping the journal intact.
-    ActionResult resetSimulation()
-    {
-        synchronized (mtx)
-        {
-            ActionResult res;
-            auto beforeStats = computeStats(dataRows);
-            dataRows = cloneRows(baseRows);
-            activeMission = "";
-            persistLocked();
-
-            res.ok = true;
-            res.actionKind = "reset";
-            res.targetTitle = "Catalogue de référence";
-            res.before = beforeStats;
-            res.after = computeStats(dataRows);
-            res.message = "Simulation réinitialisée · journal conservé.";
-            res.snapshot = snapshotLocked();
-            return res;
-        }
-    }
+    ActionResult resetSimulation() { return action("reset"); }
 }

@@ -109,7 +109,8 @@
         if (busy) return;
         busy = true; render();
         try {
-            snapshot = await api('/api/anomalies?scenario=' + encodeURIComponent(kind || 'none'));
+            snapshot = await api('/api/simulation', {method:'POST', body:new URLSearchParams({scenario:kind || 'none'})});
+            history = snapshot.history;
             active = kind; selected = ''; $('reason').value = '';
             notify(kind ? 'anomaly:' + kind : 'welcome');
             $('status').textContent = kind ? 'Scénario simulé par le serveur D : ' + missions.find(m => m[0] === kind)[1]
@@ -136,11 +137,10 @@
         try {
             const result = await api('/api/corrections', {
                 method: 'POST',
-                body: new URLSearchParams({scenario: active, key: f.key, decision, reason})
+                body: new URLSearchParams({scenario: active, key: f.key, decision, reason, revision: String(snapshot.revision)})
             });
             snapshot = result;
-            history.push(result.decision);
-            try { history = await api('/api/history'); } catch (_) { /* décision déjà enregistrée */ }
+            history = result.history;
             $('reason').value = '';
             notify(decision === 'accept' ? (snapshot.issues.length ? 'partial' : 'corrected') : 'review');
             $('status').textContent = 'Décision enregistrée dans le journal du serveur D.';
@@ -156,7 +156,9 @@
     };
     async function init() {
         try {
-            [snapshot, history] = await Promise.all([api('/api/anomalies'), api('/api/history')]);
+            snapshot = await api('/api/anomalies');
+            history = snapshot.history;
+            active = snapshot.active;
             render();
             $('status').textContent = 'Serveur D connecté · choisissez une mission.';
         } catch (error) {
@@ -164,4 +166,17 @@
         }
     }
     init();
+    // Les actions effectuées dans curl sont visibles sans recharger le navigateur.
+    setInterval(async () => {
+        if (busy || !snapshot || document.hidden) return;
+        const previous = snapshot.revision;
+        try {
+            const fresh = await api('/api/anomalies');
+            if (busy || snapshot.revision !== previous || fresh.revision === previous) return;
+            snapshot = fresh; history = fresh.history; active = fresh.active; selected = '';
+            $('status').textContent = 'État synchronisé avec le serveur D.';
+            render();
+            notify(fresh.issues.length ? 'anomaly:' + active : 'corrected');
+        } catch (_) { /* conserver le dernier état valide */ }
+    }, 2500);
 })();
