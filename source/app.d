@@ -1,5 +1,6 @@
 import vibe.vibe;
-import std.file : readText, FileException;
+import repositories.invention_repository;
+import std.json : JSONValue;
 
 void main()
 {
@@ -52,11 +53,20 @@ void inventions(HTTPServerRequest req, HTTPServerResponse res)
 
     try
     {
-        contenu = readText("data/inventions.json");
+        auto liste = getAllInventions();
+
+        JSONValue[] resultat;
+
+        foreach (invention; liste)
+        {
+            resultat ~= invention.toJson();
+        }
+
+        contenu = JSONValue(resultat).toString();
     }
-    catch (FileException e)
+    catch (Exception e)
     {
-        logError("Impossible de lire les archives.");
+        logError("Impossible de charger les archives.");
 
         res.statusCode = 500;
 
@@ -68,5 +78,8 @@ void inventions(HTTPServerRequest req, HTTPServerResponse res)
         return;
     }
 
-    res.writeBody(contenu, "application/json; charset=utf-8");
+    res.writeBody(
+        contenu,
+        "application/json; charset=utf-8"
+    );
 }
