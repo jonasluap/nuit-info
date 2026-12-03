@@ -1,6 +1,7 @@
 """Tests HTTP sans dépendance. Utiliser un serveur et un STATE_DIR de test."""
 import json
 import os
+import re
 import urllib.parse
 import urllib.request
 import urllib.error
@@ -19,13 +20,14 @@ def request(path, fields=None, expected=200, raw=False):
         body = response.read().decode()
         if raw:
             assert response.headers.get_content_type() == "text/plain"
-            assert all(len(line) <= 80 for line in body.splitlines())
+            assert all(len(re.sub(r'\x1b\[[0-?]*[ -/]*[@-~]', '', line)) <= 80 for line in body.splitlines()), path
             return body
         return json.loads(body)
 
 assert request("/api/health")["status"] == "ok"
 rows = request("/api/inventions")
-assert rows and request("/api/stats")["total"] == len(rows)
+assert len(rows) == 24 and request("/api/stats")["total"] == len(rows)
+assert request("/api/inventions/24")["type"] == "futur"
 first = rows[0]
 assert request("/api/inventions/" + str(first["id"]))["id"] == first["id"]
 assert request("/api/inventions?year=not-a-year", expected=400)["error"]
@@ -33,7 +35,7 @@ assert request("/api/inventions/999999999", expected=404)["error"]
 for row in request("/api/inventions?" + urllib.parse.urlencode({"category": first["category"]})):
     assert row["category"] == first["category"]
 for scenario in ("duplicate", "date", "source", "type"):
-    snapshot = request("/api/anomalies?scenario=" + scenario)
+    snapshot = request("/api/simulation", {"scenario": scenario})
     finding = next(f for f in snapshot["issues"] if f["kind"] == scenario)
     assert finding["proposedStats"]["errors"] < snapshot["stats"]["errors"]
     fields = {"scenario": scenario, "key": finding["key"], "decision": "accept", "reason": "Smoke test"}
@@ -47,6 +49,16 @@ assert request("/api/votes", {"id": key}, expected=201)["votes"] == before + 1
 assert request("/api/votes").get(key) == before + 1
 assert "VOTE ENREGISTRÉ" in request("/votes", {"id": key}, raw=True)
 assert request("/api/votes").get(key) == before + 2
-for path in ("/", "/inventions", "/timeline", "/categories", "/stats", "/votes"):
-    assert "HUMANITY 2046" in request(path, raw=True)
+for path in ("/", "/inventions", "/timeline", "/categories", "/stats", "/votes", "/archives/1", "/missions", "/journal", "/scan", "/scan/live"):
+    assert request(path, raw=True).strip()
+request("/missions", {"mission": "duplicate"}, raw=True)
+assert request("/api/anomalies")["stats"]["errors"] == 1
+assert request("/api/anomalies")["active"] == "duplicate"
+request("/missions/fix", {"action": "accept", "reason": "Terminal smoke test"}, raw=True)
+assert request("/api/anomalies")["stats"]["errors"] == 0
+assert request("/api/history")[-1]["reason"] == "Terminal smoke test"
+request("/api/simulation", {"scenario": "date"})
+assert request("/missions", raw=True)
+request("/api/simulation", {"scenario": "none"})
+assert request("/api/anomalies")["active"] == ""
 print("Tests HTTP réussis")

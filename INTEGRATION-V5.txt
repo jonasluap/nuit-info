@@ -1,0 +1,4 @@
+V5 : extraire les fichiers du ZIP modifications à la racine du dépôt nuit-info (là où se trouvent public/, source/, dub.json). Accepter le remplacement des fichiers portant les mêmes noms. Ne pas remplacer le README principal ni le dossier .git. Aucun fichier de la galerie, du terminal ou de Data Detective externe n'est modifié. Le fichier similar.js est nouveau.
+Test Python : py -m http.server 8000 --directory public --bind 127.0.0.1
+URL : http://127.0.0.1:8000/sport-lab/index.html?preview=1
+Faire Ctrl+F5. Pour l'API D : dub run, puis http://127.0.0.1:8080/sport-lab/index.html

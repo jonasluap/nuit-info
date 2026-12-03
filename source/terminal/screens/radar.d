@@ -166,7 +166,7 @@ string renderRadarFrame(const ref StateSnapshot snap, string baseUrl, double ang
             if (col != prevCol)
             {
                 if (prevCol.length > 0)
-                    rowBuf.put(Ansi.reset);
+                    rowBuf.put(cast(string) Ansi.reset);
                 if (col.length > 0)
                     rowBuf.put(col);
                 prevCol = col;
@@ -185,7 +185,7 @@ string renderRadarFrame(const ref StateSnapshot snap, string baseUrl, double ang
                 rowBuf.put(ch);
         }
         if (prevCol.length > 0)
-            rowBuf.put(Ansi.reset);
+            rowBuf.put(cast(string) Ansi.reset);
 
         rowBuf.put(Ansi.border ~ " │ " ~ Ansi.reset);
         rowBuf.put(padRightVisible(side[r], 27));

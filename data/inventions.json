@@ -106,5 +106,113 @@
     "description": "Scénario fictif de transmission des connaissances.",
     "source": null,
     "type": "futur"
+  },
+  {
+    "id": 13,
+    "title": "Aether Heart",
+    "year": 2045,
+    "category": "Santé",
+    "description": "Projection fictive : Un organe artificiel qui ajuste son rythme aux besoins simulés du corps.",
+    "source": null,
+    "type": "futur"
+  },
+  {
+    "id": 14,
+    "title": "Halo Ring",
+    "year": 2045,
+    "category": "Communication",
+    "description": "Projection fictive : Une interface de communication miniature projette des messages et une carte virtuelle.",
+    "source": null,
+    "type": "futur"
+  },
+  {
+    "id": 15,
+    "title": "SkyDrive One",
+    "year": 2045,
+    "category": "Mobilité",
+    "description": "Projection fictive : Une capsule aérienne emprunte des corridors urbains virtuels.",
+    "source": null,
+    "type": "futur"
+  },
+  {
+    "id": 16,
+    "title": "NutriCaps",
+    "year": 2045,
+    "category": "Alimentation",
+    "description": "Projection fictive : Une capsule fictive concentre une partie des nutriments ; une réserve d’eau reste indispensable.",
+    "source": null,
+    "type": "futur"
+  },
+  {
+    "id": 17,
+    "title": "HoloCards",
+    "year": 2045,
+    "category": "Loisirs",
+    "description": "Projection fictive : Un jeu de couleurs et de symboles projeté sur une table virtuelle.",
+    "source": null,
+    "type": "futur"
+  },
+  {
+    "id": 18,
+    "title": "NOVA Prime",
+    "year": 2045,
+    "category": "Intelligence artificielle",
+    "description": "Projection fictive : Une IA du futur orchestre des tâches avec des permissions explicites.",
+    "source": null,
+    "type": "futur"
+  },
+  {
+    "id": 19,
+    "title": "Lingua Lens",
+    "year": 2045,
+    "category": "Communication",
+    "description": "Projection fictive : Une lentille affiche une traduction fictive dans le champ de vision.",
+    "source": null,
+    "type": "futur"
+  },
+  {
+    "id": 20,
+    "title": "ThermoWeave",
+    "year": 2045,
+    "category": "Habitat",
+    "description": "Projection fictive : Des fibres adaptent leur isolation dans un scénario virtuel.",
+    "source": null,
+    "type": "futur"
+  },
+  {
+    "id": 21,
+    "title": "MirrorCare",
+    "year": 2045,
+    "category": "Santé",
+    "description": "Projection fictive : Un miroir fictif affiche des tendances de bien-être sans diagnostic médical.",
+    "source": null,
+    "type": "futur"
+  },
+  {
+    "id": 22,
+    "title": "Habitat One",
+    "year": 2045,
+    "category": "Habitat",
+    "description": "Projection fictive : Une maison simule la coordination de l’éclairage, de la chaleur et des appareils.",
+    "source": null,
+    "type": "futur"
+  },
+  {
+    "id": 23,
+    "title": "Memory Seed",
+    "year": 2045,
+    "category": "Culture",
+    "description": "Projection fictive : Un objet fictif rassemble des souvenirs autorisés dans une galerie virtuelle.",
+    "source": null,
+    "type": "futur"
+  },
+  {
+    "id": 24,
+    "title": "Ocean Keeper",
+    "year": 2045,
+    "category": "Environnement",
+    "description": "Projection fictive : Un robot virtuel cartographie les zones de récifs et collecte des observations.",
+    "source": null,
+    "type": "futur"
   }
 ]
