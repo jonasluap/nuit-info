@@ -4,9 +4,13 @@
 
 HUMANITY 2046 est un musée virtuel retraçant les innovations humaines de 2006 à 2046. Notre équipe, **Baddies +2**, a intégré cinq défis dans une même application : immersion, fiabilité des données, mascotte interactive, fiches produits adaptatives et expérience web/terminal en langage D.
 
-## Site en ligne
+## Liens du projet
 
-**[Accéder à HUMANITY 2046]([https://frozen-edges-time-seating.trycloudflare.com/](https://philosophy-gas-weed-students.trycloudflare.com/museum-world.html))**
+- Site : [HUMANITY 2046](https://philosophy-gas-weed-students.trycloudflare.com/museum-world.html)
+
+Notre application est hébergée sur notre propre serveur,
+développé en langage D et rendu accessible publiquement
+grâce à un tunnel Cloudflare.
 
 Nous avons développé et mis en service notre propre serveur HTTP en langage D avec Vibe.d. Le site est auto-hébergé par notre équipe et rendu accessible sur Internet grâce à un tunnel Cloudflare. Ce tunnel expose notre serveur : il ne remplace pas notre backend. Le lien dépend du maintien en fonctionnement du serveur et du tunnel.
 
@@ -29,12 +33,12 @@ Le serveur complet est accessible sur **http://localhost:8080/**.
 
 | Fonctionnalité | Accès en ligne |
 |---|---|
-| Musée 3D | [Visiter](https://frozen-edges-time-seating.trycloudflare.com/museum-world.html?renderer=software) |
-| Galerie immersive | [Explorer](https://frozen-edges-time-seating.trycloudflare.com/future-2045.html) |
-| Plan et chronologie | [Consulter](https://frozen-edges-time-seating.trycloudflare.com/museum-plan.html) |
-| Data Detective | [Tester le mode jury](https://frozen-edges-time-seating.trycloudflare.com/data-detective.html#jury-panel) |
-| Sport Lab | [Explorer les produits](https://frozen-edges-time-seating.trycloudflare.com/sport-lab/index.html) |
-| Laboratoire partagé D/curl | [Tester](https://frozen-edges-time-seating.trycloudflare.com/shared-detective.html) |
+| Musée 3D | [Visiter](https://philosophy-gas-weed-students.trycloudflare.com/museum-world.html?renderer=software) |
+| Galerie immersive | [Explorer](https://philosophy-gas-weed-students.trycloudflare.com/future-2045.html) |
+| Plan et chronologie | [Consulter](https://philosophy-gas-weed-students.trycloudflare.com/museum-plan.html) |
+| Data Detective | [Tester le mode jury](https://philosophy-gas-weed-students.trycloudflare.com/data-detective.html#jury-panel) |
+| Sport Lab | [Explorer les produits](https://philosophy-gas-weed-students.trycloudflare.com/sport-lab/index.html) |
+| Laboratoire partagé D/curl | [Tester](https://philosophy-gas-weed-students.trycloudflare.com/shared-detective.html) |
 
 Pour une prévisualisation locale sous Windows : `py nova_server.py`, puis ouvrir `http://localhost:8000/public/museum-world.html?renderer=software`. Ce mode ne remplace pas les API du serveur D.
 
@@ -83,13 +87,13 @@ Le serveur propose une interface texte UTF-8/ANSI accessible avec curl. Elle per
 **Comment tester :** directement sur notre serveur public (utiliser `curl.exe` sous Windows) :
 
 ```bash
-curl -sL https://frozen-edges-time-seating.trycloudflare.com/
-curl -sL https://frozen-edges-time-seating.trycloudflare.com/archives
-curl -sL https://frozen-edges-time-seating.trycloudflare.com/missions
-curl -sL https://frozen-edges-time-seating.trycloudflare.com/stats
-curl -sL -d 'mission=duplicate' https://frozen-edges-time-seating.trycloudflare.com/missions
-curl -sL -d 'action=accept&reason=Doublon+confirme' https://frozen-edges-time-seating.trycloudflare.com/missions/fix
-curl -sL https://frozen-edges-time-seating.trycloudflare.com/journal
+curl -sL https://philosophy-gas-weed-students.trycloudflare.com/museum-world.html
+curl -sL https://philosophy-gas-weed-students.trycloudflare.com/archives
+curl -sL https://philosophy-gas-weed-students.trycloudflare.com/missions
+curl -sL https://philosophy-gas-weed-students.trycloudflare.com/stats
+curl -sL -d 'mission=duplicate' https://philosophy-gas-weed-students.trycloudflare.com/missions
+curl -sL -d 'action=accept&reason=Doublon+confirme' https://philosophy-gas-weed-students.trycloudflare.com/missions/fix
+curl -sL https://philosophy-gas-weed-students.trycloudflare.com/journal
 ```
 
 Garder le laboratoire partagé ouvert pendant la démonstration pour observer la synchronisation des décisions entre le terminal et le navigateur.
@@ -106,7 +110,7 @@ Les simulations utilisent des données fictives ou archivées. Les tests D et le
 
 ## Équipe — Baddies +2
 
-- **Donya** 
-- **Manal** 
-- **Jonas** 
-- **Younais** 
+- **Donya**
+- **Manal**
+- **Jonas**
+- **Younais**
