@@ -14,9 +14,11 @@ L'application écoute par défaut sur localhost:8080. Ne pas lancer deux serveur
 
 | Page | Usage |
 |---|---|
-| / | Accueil web ou terminal |
+| / | Musée virtuel ou accueil terminal |
+| /museum-world.html?renderer=software | Musée virtuel en rendu logiciel |
+| /museum-plan.html | Plan et chronologie |
 | /future-2045.html | Galerie 3D autonome |
-| /data-detective.html | Cabinet des futurs V15 et mode jury local |
+| /data-detective.html | Cabinet des futurs V19 et mode jury local |
 | /shared-detective.html | Atelier D partagé avec curl |
 | /archives.html | Catalogue et votes |
 | /api/health | Vérification HTTP |
@@ -92,4 +94,4 @@ Sauvegarder le répertoire d'état avant une mise à jour. Sur un serveur de dé
 
 État au 3 décembre 2026 : la CI du code intégré est verte ; l'URL publique, la fusion finale et la validation externe ne sont pas établies dans le dépôt consulté.
 
-Voir [intégration finale V15](integration-finale.md) pour les nouveaux parcours jury, les distinctions d'état et le TUI original.
+Voir [intégration finale V19](integration-finale.md) pour les nouveaux parcours jury, les distinctions d'état et le TUI original.

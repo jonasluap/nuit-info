@@ -66,7 +66,15 @@ print("Tests HTTP réussis")
 
 # Verify that the D server serves the final frontend and the shared lab.
 for path, marker in [
-    ("/", "cinematic-gallery.js"),
+    ("/", "museum-world.js"),
+    ("/museum-world.html?renderer=software", "museum-world-renderer.js"),
+    ("/museum-plan.html", "museum-plan.js"),
+    ("/museum-plan.html#chronologie", "chronologie"),
+    ("/future-2045.html?room=insolite", "museum-ambience.js"),
+    ("/future-2045.html?tour=thematic", "cinematic-gallery.js"),
+    ("/js/museum-plan.js", "/api/inventions"),
+    ("/js/museum-world-core.js", "Museum"),
+    ("/js/museum-rooms.js", "insolite"),
     ("/future-2045.html", "jury-ui.js"),
     ("/data-detective.html", "nova-live.js"),
     ("/shared-detective.html", "shared-detective.js"),
@@ -80,4 +88,15 @@ for path, marker in [
     req = urllib.request.Request(BASE + path, headers={"User-Agent": "Mozilla/5.0", "Accept": "text/html"})
     with urllib.request.urlopen(req, timeout=10) as response:
         assert response.status == 200 and marker in response.read().decode(), path
-print("Ressources V15 et laboratoire D accessibles")
+print("Ressources V19 et laboratoire D accessibles")
+
+# Verify that the new assets are served and the Windows bridge is not exposed.
+for path, signature in [("/assets/exhibits/heart.webp", b"RIFF"), ("/assets/ambiences/heart.svg", b"<svg")]:
+    with urllib.request.urlopen(BASE + path, timeout=10) as response:
+        assert response.status == 200 and signature in response.read()[:512], path
+try:
+    urllib.request.urlopen(BASE + "/nova_server.py", timeout=10)
+except urllib.error.HTTPError as error:
+    assert error.code == 404
+else:
+    raise AssertionError("Windows bridge source must not be public")

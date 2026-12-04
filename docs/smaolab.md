@@ -99,14 +99,16 @@ Les mutations sont sérialisées dans un seul processus D ; l'écriture se fait 
 
 Les accès sont publics et sans authentification : il n'existe pas de contrôle d'identité, de limite par utilisateur ni de garantie d'un vote unique. Le laboratoire partagé peut être modifié par plusieurs visiteurs ; le contrôle de révision évite certaines corrections obsolètes. Les motifs sont publics, ne doivent pas contenir de données personnelles et ne peuvent pas contenir de caractères de contrôle. Les écritures atomiques ne remplacent pas une politique de sauvegarde. Ce stockage n'est pas conçu pour plusieurs instances concurrentes.
 
-## 6. Intégration des versions V11 à V15
+## 6. Intégration des versions V11 à V19
 
+- `/museum-world.html` : musée virtuel explorable, quatre salles et une exposition temporaire.
+- `/museum-plan.html` : plan et chronologie via l'API D.
 - `/future-2045.html` : galerie autonome de 12 objets de 2045.
 - `/data-detective.html` : cabinet des futurs V15, analyse autonome et mode jury local avec décision motivée.
 - `/shared-detective.html` : atelier des quatre missions exécutées en D, partagé avec curl.
 - `/archives.html` : recherche, filtres et votes servis par l'API D.
 
-La V15 charge le catalogue via /api/inventions en priorité. D calcule aussi le compteur de référence des objets de 2045 (`future2045`). Ses démonstrations autonomes restent locales afin de ne pas perturber l'état commun. Les préférences NOVA sont conservées dans le navigateur. Les règles avancées et le mode jury de Donya restent en JavaScript. Le TUI original de Younais est conservé avec ses limites de persistance ; utiliser curl pour les mutations partagées. Voir [intégration finale](integration-finale.md).
+La V19 charge le catalogue via /api/inventions en priorité. D calcule aussi le compteur de référence des objets de 2045 (`future2045`). Ses démonstrations autonomes restent locales afin de ne pas perturber l'état commun. Les préférences NOVA sont conservées dans le navigateur. Les règles avancées et le mode jury de Donya restent en JavaScript. Le TUI original de Younais est conservé avec ses limites de persistance ; utiliser curl pour les mutations partagées. Voir [intégration finale](integration-finale.md).
 
 ## 7. Validation et limites
 

@@ -1,8 +1,8 @@
-# Intégration finale — HUMANITY 2046 V15
+# Intégration finale — HUMANITY 2046 V19
 
 ## Versions réunies
 
-- Donya : commit `08ed5ba`, V15 (cabinet des futurs, mode jury, NOVA holographique commune, galerie et modèles 3D).
+- Donya : commit `40c7007`, V19 (musée virtuel, quatre salles, exposition temporaire, chronologie, galerie, NOVA et mode jury).
 - Younais : commit `e653975`, intégré par `394ae8a` ; accueil curl adapté à la galerie, écrans ANSI et TUI POSIX original.
 - Jonas : back-end D, catalogue REST, statistiques, simulation partagée, votes et journal ; dernière version restaurée `775693b`.
 
@@ -16,14 +16,18 @@ dub run --compiler=ldc2
 
 | Page | Usage |
 |---|---|
-| / | Galerie V15 dans le navigateur, accueil ANSI pour curl |
+| / | Musée virtuel V19 dans le navigateur (sauf index.html d'équipe), accueil ANSI pour curl |
+| /museum-world.html?renderer=software | Musée virtuel en rendu logiciel forcé |
+| /museum-plan.html | Plan du musée et chronologie (#chronologie) |
+| /future-2045.html?room=insolite | Exposition temporaire |
+| /future-2045.html?tour=thematic | Visite guidée autonome |
 | /future-2045.html | Les 12 objets de 2045 et compteur local du mode jury |
 | /data-detective.html | Cabinet des futurs V15 et NOVA commune |
 | /data-detective.html#jury-panel | Comparaison des preuves et décision humaine |
 | /shared-detective.html | Quatre missions calculées en D, état commun avec curl |
 | /archives.html | Catalogue REST, filtres et votes partagés |
 
-Les trois contrôleurs V15 chargent le catalogue via /api/inventions en priorité et peuvent lire le JSON de référence si l'API est indisponible. Le bandeau affiche l'état du laboratoire D et le nombre d'objets fictifs de 2045 calculé par le serveur (12 à l'origine). Le compteur interactif de Donya reste propre au mode jury local : il ne doit pas être confondu avec ce nombre de référence.
+Les quatre scripts V19 (galerie, cabinet, jury et plan) chargent le catalogue via /api/inventions en priorité et peuvent lire le JSON de référence si l'API est indisponible. Le bandeau affiche l'état du laboratoire D et le nombre d'objets fictifs de 2045 calculé par le serveur (12 à l'origine). Le compteur interactif de Donya reste propre au mode jury local : il ne doit pas être confondu avec ce nombre de référence.
 
 ## Séparation des états
 
@@ -42,6 +46,10 @@ node --test tests/*.test.js
 python3 tests/smoke.py
 ```
 
-Le test HTTP requiert un serveur de test et écrit des votes/décisions. La CI construit Docker, exécute les tests D et les quatre suites JS de Donya, puis vérifie le serveur et les ressources V15. Les tests de navigateur (WebGL, voix, préférences NOVA, mise à vérifier, acceptation, rechargement et compteur de la galerie) restent à faire manuellement après déploiement.
+Le test HTTP requiert un serveur de test et écrit des votes/décisions. La CI construit Docker, exécute les tests D et toutes les suites JS de Donya, puis vérifie le serveur et les ressources V19. Les tests de navigateur (WebGL, voix, préférences NOVA, mise à vérifier, acceptation, rechargement et compteur de la galerie) restent à faire manuellement après déploiement.
 
 L'URL publique, le défi Decathlon et le front final de Manal ne sont pas établis dans les branches consultées. Ne pas présenter ces éléments comme validés.
+
+## Voix et navigation V19
+
+Le musée virtuel conserve ses modèles et son organisation locale (`future-catalog.js`, `museum-rooms.js`), sans changer le catalogue D. Les quatre salles et l'exposition temporaire contiennent douze objets uniques. ZQSD/WASD pour se déplacer, flèches et souris pour s'orienter, E pour examiner. Le paramètre `renderer=software` force le rendu Canvas 2D. Le fichier `nova_server.py` est conservé comme outil de démonstration Windows local, jamais lancé en production ni copié dans l'image Docker. Le serveur D ne fournit pas le pont vocal Windows ; le site utilise la synthèse navigateur et les sous-titres. Ne pas lancer le serveur Python pour le déploiement D.

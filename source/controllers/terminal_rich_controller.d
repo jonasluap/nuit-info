@@ -45,7 +45,7 @@ void richTerminal(HTTPServerRequest req, HTTPServerResponse res)
     res.headers["Cache-Control"] = "no-store";
     if (req.method == HTTPMethod.GET && !wantsText(req))
     {
-        if (req.path == "/") res.redirect(exists("public/index.html") ? "/index.html" : "/future-2045.html");
+        if (req.path == "/") res.redirect(exists("public/index.html") ? "/index.html" : "/museum-world.html");
         else if (req.path.startsWith("/archives") || req.path == "/inventions") res.redirect("/archives.html");
         else res.redirect("/shared-detective.html");
         return;
