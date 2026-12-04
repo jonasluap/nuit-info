@@ -1,0 +1,25 @@
+/* Sport Lab uses the museum's existing procedural NOVA. Scoped to its own widget. */
+#nova .nova-toggle{background:#203835;color:#f4efe4;border:1px solid #dcc49b80;gap:.65rem;padding:5px 16px 5px 7px;box-shadow:0 5px 25px #0005}
+#nova .nova-toggle:focus-visible,#nova .nova-panel :focus-visible,#adapt-notice :focus-visible{outline:2px solid #a5dbca;outline-offset:3px}
+#nova .nova-panel{color:#f4efe4;background:linear-gradient(120deg,#203835f0,#111f24f0);border:1px solid #dcc49b55;border-radius:4px;padding:12px 14px;box-shadow:0 15px 50px #0005;max-height:min(75vh,620px);color-scheme:dark;overscroll-behavior:contain}
+#nova .nova-head strong{font:18px Georgia,serif;color:#dcc49b}
+#nova .nova-panel p{font:14px/1.5 Arial,sans-serif;color:#e3e7df;margin:10px 0}
+#nova .nova-panel details{font-size:12px;border-top:1px solid #dcc49b33;padding-top:8px}
+#nova .nova-panel button,#nova .nova-panel select{background:#dcc49b10;color:#dcc49b;border:1px solid #dcc49b55;border-radius:3px}
+#nova .nova-panel button.primary{background:#dcc49b;color:#152125}
+#nova .nova-panel .check{color:#e3e7df}
+#nova .nova-panel select{max-width:100%}
+#nova .nova-panel select option{background:#203835;color:#f4efe4}
+#nova .nova-hologram-stage{height:clamp(125px,25vh,220px);position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 50% 70%,#96ddc822,transparent 70%);margin-bottom:10px;border-bottom:1px solid #dcc49b33}
+#nova .nova-hologram-stage:after{content:'';position:absolute;bottom:7px;left:15%;right:15%;height:22px;border:1px solid #e4cda36b;border-radius:50%;box-shadow:0 0 24px #a5dbca50,inset 0 0 20px #a5dbca40;z-index:-1}
+#nova .nova-hologram-stage>span{position:absolute;left:3px;top:3px;letter-spacing:1.5px;font:9px Arial,sans-serif;color:#dcc49b}
+#nova .nova-hologram-stage canvas,.nova-hologram-mini canvas{display:block;width:100%;height:100%;pointer-events:none}
+#nova .nova-hologram-mini,#adapt-notice .nova-hologram-mini{flex:none;display:block;width:50px;height:50px;border-radius:50%;overflow:hidden;background:radial-gradient(ellipse,#345a50,#102323 74%);border:1px solid #a5dbca66}
+#adapt-notice .nova-hologram-mini{width:62px;height:62px}
+#adapt-notice .adapt-head{color:inherit}
+#nova .nova-hologram-stage[data-mood=anomaly]:after{border-color:#f0a38e;box-shadow:0 0 28px #f0a38e60}
+@media(max-width:600px){#nova .nova-panel{max-height:65vh;width:min(350px,calc(100vw - 2rem))}#nova .nova-hologram-stage{height:125px}}
+@media(prefers-reduced-motion:reduce){#nova .nova-hologram-stage,#nova .nova-hologram-mini,#adapt-notice .nova-hologram-mini{animation:none!important;transition:none!important}}
+#nova .nova-panel{background:linear-gradient(120deg,#203835,#111f24)}
+#nova .nova-panel summary{color:#dcc49b;cursor:pointer}
+#nova .nova-panel label{color:#e3e7df}
