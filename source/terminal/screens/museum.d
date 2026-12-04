@@ -162,8 +162,8 @@ string renderArchiveIndex(const ref StateSnapshot snap) {
 string renderMuseumData(const ref StateSnapshot snap, string url) {
     // The full reference is intentionally distinct from the current simulation.
     StateSnapshot reference;
-    reference.base = snap.base;
-    reference.data = snap.base;
+    reference.base = snap.base.dup;
+    reference.data = snap.base.dup;
     string output = renderBanner("CATALOGUE INTÉGRAL", "RÉFÉRENCE DU MUSÉE · 24 ARCHIVES ET 12 CARTELS", "DONNÉES") ~ "\n\n";
     output ~= renderRoomList() ~ "\n\n";
     foreach (r; reference.data)
