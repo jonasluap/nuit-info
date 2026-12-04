@@ -12,6 +12,7 @@ import terminal.screens.archives;
 import terminal.screens.missions;
 import terminal.screens.history;
 import terminal.screens.radar;
+import terminal.screens.museum;
 import terminal.render.ansi : Ansi;
 import controllers.terminal_controller : wantsText;
 
@@ -47,6 +48,10 @@ void richTerminal(HTTPServerRequest req, HTTPServerResponse res)
     {
         if (req.path == "/") res.redirect(exists("public/index.html") ? "/index.html" : "/museum-world.html");
         else if (req.path.startsWith("/archives") || req.path == "/inventions") res.redirect("/archives.html");
+        else if (req.path == "/rooms" || req.path.startsWith("/rooms/")) res.redirect("/museum-plan.html");
+        else if (req.path == "/gallery" || req.path.startsWith("/gallery/")) res.redirect("/future-2045.html");
+        else if (req.path == "/sports" || req.path.startsWith("/sports/")) res.redirect("/sport-lab/index.html");
+        else if (req.path == "/nova") res.redirect("/museum-world.html");
         else res.redirect("/shared-detective.html");
         return;
     }
@@ -83,6 +88,48 @@ void richTerminal(HTTPServerRequest req, HTTPServerResponse res)
         {
             auto snap = store.snapshot();
             if (path == "/") output = renderHomeScreen(snap, url);
+            else if (path == "/rooms" || path.startsWith("/rooms/"))
+            {
+                bool found;
+                output = renderRoomScreen(req.params.get("room", ""), url, found);
+                if (!found) res.statusCode = 404;
+            }
+            else if (path == "/gallery" || path.startsWith("/gallery/"))
+            {
+                int id = path == "/gallery" ? 0 : -1;
+                if (path != "/gallery") {
+                    try { id = req.params.get("id", "").to!int; } catch (Exception e) {}
+                    if (id == 0) id = -1;
+                }
+                bool found;
+                output = renderGalleryScreen(id, url, found);
+                if (!found) res.statusCode = 404;
+            }
+            else if (path == "/nova") output = renderNovaScreen(snap, url);
+            else if (path == "/sports" || path.startsWith("/sports/"))
+            {
+                auto events = req.query.get("events", "");
+                if (events.length > 1024) {
+                    res.statusCode = 400;
+                    res.writeBody("Trop d’événements.\n", "text/plain; charset=utf-8");
+                    return;
+                }
+                import std.string : split;
+                auto values = events.split(",");
+                if (values.length > 32) {
+                    res.statusCode = 400;
+                    res.writeBody("Trop d’événements.\n", "text/plain; charset=utf-8");
+                    return;
+                }
+                foreach (event; values) if (event.length > 40) {
+                    res.statusCode = 400;
+                    res.writeBody("Événement invalide.\n", "text/plain; charset=utf-8");
+                    return;
+                }
+                bool found;
+                output = renderSportsScreen(req.params.get("product", ""), events, url, found);
+                if (!found) res.statusCode = 404;
+            }
             else if (path == "/archives" || path == "/inventions")
                 output = renderArchivesScreen(snap, url, cleanText(req.query.get("q", "")));
             else if (path.startsWith("/archives/"))

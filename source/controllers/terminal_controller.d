@@ -10,6 +10,7 @@ import repositories.invention_repository : getAllInventions;
 import repositories.state_repository : getVotes;
 import services.invention_service;
 import services.anomaly_service;
+import services.simulation_service : sharedSnapshot;
 import controllers.api_controller : number, voteFor;
 
 bool wantsText(HTTPServerRequest req)
@@ -104,7 +105,13 @@ void terminal(HTTPServerRequest req, HTTPServerResponse res)
                         ~ "Total : " ~ data["total"].integer.to!string ~ "\n"
                         ~ "Historiques : " ~ data["historical"].integer.to!string ~ "\n"
                         ~ "Fictives : " ~ data["future"].integer.to!string ~ "\n"
-                        ~ "Anomalies : " ~ data["errors"].integer.to!string ~ "\n";
+                        ~ "Anomalies de référence : " ~ data["errors"].integer.to!string ~ "\n";
+                    auto current = sharedSnapshot();
+                    auto live = current["stats"];
+                    outText ~= "\nÉTAT DU LABORATOIRE PARTAGÉ\n"
+                        ~ "Archives : " ~ live["raw"].integer.to!string ~ "\n"
+                        ~ "Anomalies actives : " ~ live["errors"].integer.to!string ~ "\n"
+                        ~ "Intégrité : " ~ live["score"].integer.to!string ~ "%\n";
                     break;
                 case "/votes":
                     auto votes = getVotes();

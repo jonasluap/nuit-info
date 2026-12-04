@@ -57,3 +57,19 @@ Selon le cahier d'équipe, l'accueil curl à la racine, les trois écrans minimu
 ## Bonus TUI original de Younais
 
 Utiliser `STATE_DIR="$(mktemp -d)" dub run --compiler=ldc2 -- --tui` dans un terminal POSIX. Ce mode local est distinct du serveur HTTP et n'est pas le parcours de synchronisation curl. Les touches 1–8, les flèches, Entrée, c, v, +, r et q permettent de naviguer et interagir. Utiliser un répertoire d'état séparé pour éviter les écritures concurrentes.
+
+## Parcours du musée V19 en texte
+
+```bash
+curl -sL "$BASE/rooms"
+curl -sL "$BASE/rooms/body"
+curl -sL "$BASE/gallery"
+curl -sL "$BASE/gallery/13"
+curl -sL "$BASE/nova"
+curl -sL "$BASE/sports"
+curl -sL "$BASE/sports/velo"
+curl -sL "$BASE/sports/velo?events=spec,geometry,component"
+curl -sL "$BASE/sports/chaussettes?events=spec,material,component"
+```
+
+Le terminal donne accès aux mêmes cinq collections et douze cartels 2045, aux données produit fournies et au calcul de profil D du Sport Lab. NOVA réagit à l'état partagé du laboratoire. Le profil Decathlon est calculé par requête : les interactions sont fournies explicitement au lieu d'être détectées par les événements du navigateur. Les simulations 3D, la voix, les animations, les outils de calcul et le comparateur graphique restent dans le navigateur. Le mode jury V19 autonome conserve son historique local ; seules les missions du laboratoire D et les votes partagent l'état serveur.

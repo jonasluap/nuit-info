@@ -126,3 +126,30 @@ for path in ["/sport-lab/index.html", "/sport-lab/app.js", "/sport-lab/adaptive.
     with urllib.request.urlopen(BASE + path, timeout=10) as response:
         assert response.status == 200 and response.read(), path
 print("Sport Lab : API D, seuils et ressources vérifiés")
+
+# Terminal parity: same curatorial map, labels, product data and profile.
+rooms = {
+    "body": [13, 21], "communication": [18, 19], "mobility": [15, 22],
+    "culture": [23, 24], "insolite": [14, 17, 16, 20],
+}
+home = request("/", raw=True)
+for path in ("/rooms", "/gallery", "/nova", "/sports"):
+    assert path in home
+    assert request(path, raw=True).strip()
+for room, ids in rooms.items():
+    screen = request("/rooms/" + room, raw=True)
+    for id in ids:
+        assert "/gallery/" + str(id) in screen
+        assert request("/gallery/" + str(id), raw=True).strip()
+assert request("/rooms/unknown", expected=404, raw=True)
+assert request("/gallery/999", expected=404, raw=True)
+assert request("/sports/unknown", expected=404, raw=True)
+for product, event in (("velo", "geometry"), ("chaussettes", "material")):
+    assert "MODE SIMPLE" in request("/sports/" + product, raw=True)
+    assert "MODE PRO" in request("/sports/" + product + "?events=spec," + event + ",component", raw=True)
+assert request("/sports/velo?events=" + ",".join(["spec"] * 33), expected=400, raw=True)
+request("/missions", {"mission": "duplicate"}, raw=True)
+assert "96%" in request("/stats", raw=True)
+assert "96%" in request("/nova", raw=True)
+request("/reset", {}, raw=True)
+print("Terminal : salles V19, galerie, NOVA, Sport Lab et état commun vérifiés")
