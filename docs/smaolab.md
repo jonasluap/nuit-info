@@ -105,7 +105,7 @@ Les accès sont publics et sans authentification : il n'existe pas de contrôle 
 - `/museum-plan.html` : plan et chronologie via l'API D.
 - `/future-2045.html` : galerie autonome de 12 objets de 2045.
 - `/data-detective.html` : cabinet des futurs V15, analyse autonome et mode jury local avec décision motivée.
-- `/data-detective.html#conservation-serveur` : registre des quatre missions exécutées en D, intégré à Data Detective et partagé avec curl.
+- `/shared-detective.html` : atelier des quatre missions exécutées en D, partagé avec curl.
 - `/archives.html` : recherche, filtres et votes servis par l'API D.
 
 La V19 charge le catalogue via /api/inventions en priorité. D calcule aussi le compteur de référence des objets de 2045 (`future2045`). Ses démonstrations autonomes restent locales afin de ne pas perturber l'état commun. Les préférences NOVA sont conservées dans le navigateur. Les règles avancées et le mode jury de Donya restent en JavaScript. Le TUI original de Younais est conservé avec ses limites de persistance ; utiliser curl pour les mutations partagées. Voir [intégration finale](integration-finale.md).

@@ -127,7 +127,7 @@ Format des erreurs gérées par le contrôleur : `{"error":"message"}`. Les rout
 
 ## 6. Intégration front-end
 
-Les pages V19 /future-2045.html, /data-detective.html et /museum-plan.html chargent le catalogue via /api/inventions en priorité ; leurs incidents avancés et le mode jury restent locaux. Le bandeau montre le compteur de référence D, distinct du compteur interactif du jury. /data-detective.html#conservation-serveur lit et modifie l'état commun, avec synchronisation toutes les 2,5 secondes quand l'onglet est visible. /archives.html utilise les routes de recherche, catégories et votes.
+Les pages V19 /future-2045.html, /data-detective.html et /museum-plan.html chargent le catalogue via /api/inventions en priorité ; leurs incidents avancés et le mode jury restent locaux. Le bandeau montre le compteur de référence D, distinct du compteur interactif du jury. /shared-detective.html lit et modifie l'état commun, avec synchronisation toutes les 2,5 secondes quand l'onglet est visible. /archives.html utilise les routes de recherche, catégories et votes.
 
 Les écritures concernent uniquement la simulation et les votes, jamais le catalogue original. Les décisions sont publiques. Voir [architecture](smaolab.md) et [déploiement](deploiement.md).
 

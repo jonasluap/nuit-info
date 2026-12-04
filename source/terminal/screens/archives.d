@@ -5,7 +5,6 @@ import std.array : appender, replicate;
 import std.conv : to;
 import std.format : format;
 import std.string : toLower;
-import std.utf : byDchar;
 
 import terminal.core.models;
 import terminal.core.store;
@@ -151,17 +150,8 @@ string renderArchiveDetailScreen(const ref StateSnapshot snap, int id, string ba
     card ~= Ansi.bold ~ Ansi.cyan ~ "Nature     : " ~ Ansi.reset
         ~ (r.type == "futur" ? Ansi.violet ~ "Projection fictive (2027–2046)" : Ansi.cyan ~ "Archive historique (2006–2026)")
         ~ Ansi.reset;
-    card ~= Ansi.bold ~ Ansi.cyan ~ "Source :" ~ Ansi.reset;
-    if (!r.source.length) card ~= "Aucune (scénario fictif ou source perdue)";
-    else {
-        string segment;
-        size_t width;
-        foreach (dchar ch; r.source.byDchar) {
-            segment ~= ch.to!string;
-            if (++width == 74) { card ~= segment; segment = ""; width = 0; }
-        }
-        if (segment.length) card ~= segment;
-    }
+    card ~= Ansi.bold ~ Ansi.cyan ~ "Source     : " ~ Ansi.reset
+        ~ (r.source.length > 0 ? Ansi.teal ~ truncateVisible(r.source, 62) ~ Ansi.reset : Ansi.muted ~ "Aucune (scénario fictif ou source perdue)" ~ Ansi.reset);
     card ~= "";
     card ~= Ansi.bold ~ Ansi.cyan ~ "Description :" ~ Ansi.reset;
     foreach (line; wrapText(r.description, 74))

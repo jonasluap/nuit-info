@@ -26,7 +26,7 @@ dub run --compiler=ldc2
 | /future-2045.html | Les 12 objets de 2045 et compteur local du mode jury |
 | /data-detective.html | Cabinet des futurs V15 et NOVA commune |
 | /data-detective.html#jury-panel | Comparaison des preuves et décision humaine |
-| /data-detective.html#conservation-serveur | Registre intégré : quatre missions calculées en D, état commun avec curl |
+| /shared-detective.html | Quatre missions calculées en D, état commun avec curl |
 | /archives.html | Catalogue REST, filtres et votes partagés |
 | /sport-lab/index.html | Sport Lab, défi Decathlon |
 

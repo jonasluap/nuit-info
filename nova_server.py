@@ -78,8 +78,23 @@ class Handler(SimpleHTTPRequestHandler):
         except (BrokenPipeError, ConnectionResetError): pass
 
     def do_GET(self):
-        if urlsplit(self.path).path == '/api/nova-local/status':
+        url = urlsplit(self.path)
+        if url.path == '/api/nova-local/status':
             return self.respond(200, {'windowsVoice': os.name == 'nt'})
+        # Match the public URLs of the D server in the local preview. Redirect
+        # to the /public/ path so relative assets and navigation stay consistent.
+        public_routes = {'/', '/museum-world.html', '/museum-plan.html',
+                         '/future-2045.html', '/data-detective.html',
+                         '/archives.html', '/shared-detective.html',
+                         '/sport-lab/', '/sport-lab/index.html'}
+        if url.path in public_routes or url.path.startswith(('/css/', '/js/', '/assets/')):
+            path = '/museum-world.html' if url.path == '/' else url.path
+            destination = '/public' + path + (('?' + url.query) if url.query else '')
+            self.send_response(302)
+            self.send_header('Location', destination)
+            self.send_header('Content-Length', '0')
+            self.end_headers()
+            return
         return super().do_GET()
 
     def do_POST(self):

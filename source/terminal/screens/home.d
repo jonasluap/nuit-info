@@ -9,7 +9,6 @@ import std.string : indexOf, lastIndexOf, strip;
 import terminal.core.models;
 import terminal.core.store;
 import terminal.render.ansi;
-import terminal.screens.museum : renderRoomList, renderArchiveIndex;
 
 /// Render the default web gallery as a compact 80-column terminal page.
 string renderHomeScreen(const ref StateSnapshot snap, string baseUrl)
@@ -29,21 +28,18 @@ string renderHomeScreen(const ref StateSnapshot snap, string baseUrl)
     catch (Exception e) { }
 
     outBuf.put(renderBanner(
-        "HUMANITY 2046 // MUSÉE DE L’HUMANITÉ",
-        "MUSÉE V19 · ARCHIVES 2006–2046 · OBJETS DE DEMAIN",
+        "HUMANITY 2046 // LES OBJETS DE DEMAIN",
+        "MUSÉE DE L'HUMANITÉ · EXPOSITION TEMPORAIRE · 2045",
         unstable ? "RESTAURATION EN COURS" : "VISITE AUTONOME",
         unstable
     ) ~ "\n\n");
 
-    outBuf.put(renderBox("ENTRÉE DU MUSÉE", [
-        Ansi.bold ~ Ansi.white ~ "Explorez les quatre salles et l’exposition temporaire." ~ Ansi.reset,
-        Ansi.white ~ "24 archives de 2006 à 2046 · 12 objets fictifs de 2045." ~ Ansi.reset,
+    outBuf.put(renderBox("ENTRÉE · SALLE 05", [
+        Ansi.bold ~ Ansi.white ~ "Le quotidien réinventé." ~ Ansi.reset,
+        Ansi.white ~ "Douze objets. Douze futurs possibles." ~ Ansi.reset,
         Ansi.teal ~ "Une exposition qui prend vie devant vous." ~ Ansi.reset,
         Ansi.muted ~ "Projection spéculative · simulation pédagogique" ~ Ansi.reset
     ]) ~ "\n\n");
-
-    outBuf.put(renderRoomList() ~ "\n\n");
-    outBuf.put(renderArchiveIndex(snap) ~ "\n\n");
 
     JSONValue first;
     if (catalog.length) first = catalog[0];
@@ -107,11 +103,8 @@ string renderHomeScreen(const ref StateSnapshot snap, string baseUrl)
     string[] navigation = [
         Ansi.cyan ~ "WEB /future-2045.html — Galerie 3D des objets de demain" ~ Ansi.reset,
         Ansi.cyan ~ "WEB /data-detective.html — Galerie et atelier de restauration" ~ Ansi.reset,
-        Ansi.cyan ~ "WEB /archives.html — Catalogue et votes" ~ Ansi.reset,
-        Ansi.teal ~ "CURL /museum-data — Toutes les fiches et tous les cartels" ~ Ansi.reset,
-        Ansi.teal ~ "CURL /rooms · /gallery · /archives · /timeline" ~ Ansi.reset,
-        Ansi.teal ~ "CURL /missions · /journal · /scan · /stats · /votes" ~ Ansi.reset,
-        Ansi.teal ~ "CURL /nova · /sports — Guide et Sport Lab Decathlon" ~ Ansi.reset,
+        Ansi.cyan ~ "WEB /archives.html — Catalogue · /shared-detective.html — Laboratoire" ~ Ansi.reset,
+        Ansi.teal ~ "CURL /archives · /missions · /journal · /scan" ~ Ansi.reset,
         Ansi.amber ~ format("Action : curl -sL -d \"mission=date\" %s/missions", u) ~ Ansi.reset
     ];
     outBuf.put(renderBox("NAVIGATION", navigation) ~ "\n");

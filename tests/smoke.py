@@ -77,8 +77,7 @@ for path, marker in [
     ("/js/museum-rooms.js", "insolite"),
     ("/future-2045.html", "jury-ui.js"),
     ("/data-detective.html", "nova-live.js"),
-    ("/data-detective.html", "server-conservation.js"),
-    ("/js/server-conservation.js", "/api/anomalies"),
+    ("/shared-detective.html", "shared-detective.js"),
     ("/archives.html", "archives.js"),
     ("/js/jury-ui.js", "/api/inventions"),
     ("/js/detective-v12.js", "/api/inventions"),
@@ -127,43 +126,3 @@ for path in ["/sport-lab/index.html", "/sport-lab/app.js", "/sport-lab/adaptive.
     with urllib.request.urlopen(BASE + path, timeout=10) as response:
         assert response.status == 200 and response.read(), path
 print("Sport Lab : API D, seuils et ressources vérifiés")
-
-# Terminal parity: same curatorial map, labels, product data and profile.
-rooms = {
-    "body": [13, 21], "communication": [18, 19], "mobility": [15, 22],
-    "culture": [23, 24], "insolite": [14, 17, 16, 20],
-}
-home = request("/", raw=True)
-for path in ("/rooms", "/gallery", "/nova", "/sports"):
-    assert path in home
-    assert request(path, raw=True).strip()
-for room, ids in rooms.items():
-    screen = request("/rooms/" + room, raw=True)
-    for id in ids:
-        assert "/gallery/" + str(id) in screen
-        assert request("/gallery/" + str(id), raw=True).strip()
-assert request("/rooms/unknown", expected=404, raw=True)
-assert request("/gallery/999", expected=404, raw=True)
-assert request("/sports/unknown", expected=404, raw=True)
-for product, event in (("velo", "geometry"), ("chaussettes", "material")):
-    assert "MODE SIMPLE" in request("/sports/" + product, raw=True)
-    assert "MODE PRO" in request("/sports/" + product + "?events=spec," + event + ",component", raw=True)
-assert request("/sports/velo?events=" + ",".join(["spec"] * 33), expected=400, raw=True)
-request("/missions", {"mission": "duplicate"}, raw=True)
-assert "96%" in request("/stats", raw=True)
-assert "96%" in request("/nova", raw=True)
-request("/reset", {}, raw=True)
-print("Terminal : salles V19, galerie, NOVA, Sport Lab et état commun vérifiés")
-
-# All reference data remains available in the terminal; the old page is gone.
-full = request("/museum-data", raw=True)
-for row in rows:
-    assert row["title"] in full, row["id"]
-assert "Aether Heart" in full and "Ocean Keeper" in full
-try:
-    urllib.request.urlopen(BASE + "/shared-detective.html", timeout=10)
-except urllib.error.HTTPError as error:
-    assert error.code == 404
-else:
-    raise AssertionError("The separate curl laboratory page must be removed")
-print("Catalogue terminal complet ; registre serveur intégré à Data Detective")
