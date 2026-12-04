@@ -6,7 +6,7 @@ HUMANITY 2046 est un musée virtuel retraçant les innovations humaines de 2006 
 
 ## Site en ligne
 
-**[Accéder à HUMANITY 2046](https://frozen-edges-time-seating.trycloudflare.com/)**
+**[Accéder à HUMANITY 2046]([https://frozen-edges-time-seating.trycloudflare.com/](https://philosophy-gas-weed-students.trycloudflare.com/museum-world.html))**
 
 Nous avons développé et mis en service notre propre serveur HTTP en langage D avec Vibe.d. Le site est auto-hébergé par notre équipe et rendu accessible sur Internet grâce à un tunnel Cloudflare. Ce tunnel expose notre serveur : il ne remplace pas notre backend. Le lien dépend du maintien en fonctionnement du serveur et du tunnel.
 
