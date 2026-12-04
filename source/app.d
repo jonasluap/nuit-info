@@ -21,6 +21,7 @@ void main(string[] args)
     settings.maxRequestSize = 64 * 1024;
 
     auto router = new URLRouter;
+    router.post("/api/chameleon/profile", &chameleonProfile);
 
     router.get("/api/health", &api);
     router.get("/api/inventions", &api);
