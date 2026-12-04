@@ -1,79 +1,113 @@
 module terminal.screens.home;
 
-import std.algorithm : canFind;
 import std.array : appender;
+import std.file : readText;
 import std.format : format;
+import std.json : JSONValue, parseJSON;
+import std.string : indexOf, lastIndexOf, strip;
 
 import terminal.core.models;
 import terminal.core.store;
 import terminal.render.ansi;
 
-/// Render the root `/` screen (L'accueil : nom, propos en 3 lignes, état live, commandes).
+/// Render the default web gallery as a compact 80-column terminal page.
 string renderHomeScreen(const ref StateSnapshot snap, string baseUrl)
 {
     auto outBuf = appender!string();
     bool unstable = snap.findings.length > 0;
+    JSONValue[] catalog;
 
-    string badge = unstable ? "SIGNAL INSTABLE" : "SIGNAL STABLE";
+    try
+    {
+        auto source = readText("public/js/future-catalog.js");
+        auto equalsAt = source.indexOf('=');
+        auto semicolonAt = source.lastIndexOf(';');
+        if (equalsAt >= 0 && semicolonAt > equalsAt)
+            catalog = parseJSON(source[equalsAt + 1 .. semicolonAt].strip).array;
+    }
+    catch (Exception e) { }
+
     outBuf.put(renderBanner(
-        "HUMANITY 2046 // MEMORY PROTOCOL",
-        "LABORATOIRE D'INTÉGRITÉ DES ARCHIVES · MOTEUR D / VIBE.D",
-        badge,
+        "HUMANITY 2046 // LES OBJETS DE DEMAIN",
+        "MUSÉE DE L'HUMANITÉ · EXPOSITION TEMPORAIRE · 2045",
+        unstable ? "RESTAURATION EN COURS" : "VISITE AUTONOME",
         unstable
     ) ~ "\n\n");
 
-    // Purpose in 3 crisp lines (strictly <= 76 inner columns)
-    string[] purposeLines = [
-        Ansi.white ~ "1. Musée immersif reliant découvertes (2006–2026) et fictions (2027–2046)." ~ Ansi.reset,
-        Ansi.white ~ "2. Protocole Data Detective : auditez la cohérence avec l'IA NOVA." ~ Ansi.reset,
-        Ansi.teal  ~ "3. Stockage serveur partagé : chaque action curl met à jour le web." ~ Ansi.reset
+    outBuf.put(renderBox("ENTRÉE · SALLE 05", [
+        Ansi.bold ~ Ansi.white ~ "Le quotidien réinventé." ~ Ansi.reset,
+        Ansi.white ~ "Douze objets. Douze futurs possibles." ~ Ansi.reset,
+        Ansi.teal ~ "Une exposition qui prend vie devant vous." ~ Ansi.reset,
+        Ansi.muted ~ "Projection spéculative · simulation pédagogique" ~ Ansi.reset
+    ]) ~ "\n\n");
+
+    JSONValue first;
+    if (catalog.length) first = catalog[0];
+    string[] placard;
+    placard ~= Ansi.violet ~ "                   .-''-.    .-''-." ~ Ansi.reset;
+    placard ~= Ansi.violet ~ "                 .'  _   '. .'   _  '." ~ Ansi.reset;
+    placard ~= Ansi.violet ~ "                /   (_)   V    (_)   \\" ~ Ansi.reset;
+    placard ~= Ansi.violet ~ "               |       .-===-.       |" ~ Ansi.reset;
+    placard ~= Ansi.violet ~ "               |      /  / \\  \\      |" ~ Ansi.reset;
+    placard ~= Ansi.violet ~ "                \\     \\  \\_/  /     /" ~ Ansi.reset;
+    placard ~= Ansi.violet ~ "                 '.     '.___.'     .'" ~ Ansi.reset;
+    placard ~= Ansi.violet ~ "                   '-.           .-'" ~ Ansi.reset;
+    placard ~= Ansi.violet ~ "                      '---.___.---'" ~ Ansi.reset;
+    placard ~= "";
+    if (catalog.length)
+    {
+        placard ~= Ansi.bold ~ Ansi.cyan ~ format("OBJET %03d / 2045", first["id"].integer) ~ Ansi.reset;
+        placard ~= Ansi.muted ~ first["category"].str ~ " · " ~ first["subtitle"].str ~ Ansi.reset;
+        placard ~= Ansi.bold ~ Ansi.white ~ first["name"].str ~ Ansi.reset;
+        placard ~= Ansi.white ~ first["description"].str ~ Ansi.reset;
+        placard ~= Ansi.muted ~ "De la science à la fiction :" ~ Ansi.reset;
+        foreach (line; wrapText(first["science"].str, 72)) placard ~= line;
+        placard ~= Ansi.muted ~ "Question humaine :" ~ Ansi.reset;
+        foreach (line; wrapText(first["risk"].str, 72)) placard ~= line;
+        placard ~= Ansi.teal ~ format("Interaction : %s (%s / %s)", first["control"].str,
+            first["optionA"].str, first["optionB"].str) ~ Ansi.reset;
+        placard ~= Ansi.muted ~ format("%s : — %s · valeur simulée", first["metric"].str,
+            first["unit"].str) ~ Ansi.reset;
+        placard ~= Ansi.amber ~ "Projection fictive · aucune donnée médicale réelle" ~ Ansi.reset;
+    }
+    else
+        placard ~= Ansi.amber ~ "Catalogue d'exposition indisponible." ~ Ansi.reset;
+    outBuf.put(renderBox("GALERIE · VISUEL ASCII ET CARTEL DE L'OBJET SÉLECTIONNÉ", placard) ~ "\n\n");
+
+    string[] routeLines;
+    auto routeRow = appender!string();
+    foreach (i, item; catalog)
+    {
+        auto label = format("%02d %s", i + 1, item["name"].str);
+        routeRow.put(padRightVisible(Ansi.cyan ~ label ~ Ansi.reset, 25));
+        if ((i + 1) % 3 == 0)
+        {
+            routeLines ~= routeRow.data;
+            routeRow = appender!string();
+        }
+    }
+    if (routeRow.data.length) routeLines ~= routeRow.data;
+    if (routeLines.length == 0) routeLines ~= "Exposition indisponible.";
+    outBuf.put(renderBox(format("PARCOURS DE L'EXPOSITION · %02d PIÈCES", catalog.length), routeLines) ~ "\n\n");
+
+    string[] conservation = [
+        format("Archives : %s · pièces uniques : %s", snap.stats.raw, snap.stats.unique),
+        format("Alertes actives : %s · conformité : %s%%", snap.stats.errors, snap.stats.score),
+        snap.active.length ? "Mission en cours : " ~ snap.active : "Aucune crise de démonstration active.",
+        "Les simulations portent sur une copie ; le catalogue original est conservé."
     ];
-    outBuf.put(renderBox("PROPOS DE L'APPLICATION", purposeLines) ~ "\n\n");
+    outBuf.put(renderBox("ATELIER DE CONSERVATION · ÉTAT PARTAGÉ AVEC LE NAVIGATEUR", conservation,
+        unstable ? Ansi.amber : Ansi.border) ~ "\n\n");
 
-    // Side-by-side NOVA portrait + live server telemetry
-    string moodColor = unstable ? Ansi.red : Ansi.cyan;
-    string novaMsg = unstable
-        ? format("Alerte : %s anomalie(s) active(s) dans le réseau mémoriel.", snap.findings.length)
-        : "Réseau nominal. Choisissez une enquête ou lancez un scan 3D.";
-    string activeLabel = snap.active.length > 0 ? snap.active : "aucune (référence saine)";
-
-    string[] statusPanel = [
-        moodColor ~ "   ╭───╮   " ~ Ansi.reset ~ Ansi.bold ~ Ansi.white ~ "NOVA / Gardienne mémorielle 2046" ~ Ansi.reset,
-        moodColor ~ "  ╭┤◈ ◈├╮  " ~ Ansi.reset ~ truncateVisible(Ansi.muted ~ novaMsg ~ Ansi.reset, 65),
-        moodColor ~ "  ╰┤ ═ ├╯  " ~ Ansi.reset ~ Ansi.border ~ "───────────────────────────────────────────────────────────────" ~ Ansi.reset,
-        moodColor ~ "   ╰─┬─╯   " ~ Ansi.reset
-            ~ format("Brutes: %s%2s%s  Uniques: %s%2s%s  Anomalies: %s%s%s  Types: %s%s/4%s",
-                Ansi.cyan, snap.stats.raw, Ansi.reset,
-                Ansi.cyan, snap.stats.unique, Ansi.reset,
-                unstable ? Ansi.red : Ansi.green, snap.stats.errors, Ansi.reset,
-                Ansi.violet, snap.resolvedKinds.length, Ansi.reset),
-        moodColor ~ "  ╭──┴──╮  " ~ Ansi.reset
-            ~ "Conformité : " ~ renderProgressBar(snap.stats.score, 22)
-            ~ "  Mission : " ~ Ansi.amber ~ truncateVisible(activeLabel, 14) ~ Ansi.reset
-    ];
-    outBuf.put(renderBox("ÉTAT PARTAGÉ DU RÉSEAU", statusPanel, unstable ? Ansi.amber : Ansi.border) ~ "\n\n");
-
-    // Command directory
     string u = baseUrl;
-    string[] cmdLines = [
-        Ansi.bold ~ Ansi.teal ~ "PARCOURS (ÉCRANS)" ~ Ansi.reset,
-        "  " ~ Ansi.cyan ~ format("curl -sL %s/archives", u) ~ Ansi.reset ~ Ansi.muted ~ "          Registre & filtre (?q=Espace)" ~ Ansi.reset,
-        "  " ~ Ansi.cyan ~ format("curl -sL %s/archives/3", u) ~ Ansi.reset ~ Ansi.muted ~ "        Fiche détaillée d'une archive" ~ Ansi.reset,
-        "  " ~ Ansi.cyan ~ format("curl -sL %s/missions", u) ~ Ansi.reset ~ Ansi.muted ~ "          Les 4 enquêtes & diagnostics" ~ Ansi.reset,
-        "  " ~ Ansi.cyan ~ format("curl -sL %s/journal", u) ~ Ansi.reset ~ Ansi.muted ~ "           Journal des décisions (audit)" ~ Ansi.reset,
-        "",
-        Ansi.bold ~ Ansi.teal ~ "INTERACTION (MODIFIE LE SERVEUR & LE SITE WEB)" ~ Ansi.reset,
-        "  " ~ Ansi.amber ~ format("curl -sL -d \"mission=date\" %s/missions", u) ~ Ansi.reset,
-        "     " ~ Ansi.muted ~ "Injecte la mission 02 (Rupture chronologique) côté serveur" ~ Ansi.reset,
-        "  " ~ Ansi.amber ~ format("curl -sL -d \"action=accept&reason=Source+ok\" %s/missions/fix", u) ~ Ansi.reset,
-        "     " ~ Ansi.muted ~ "Corrige l'anomalie et journalise (visible en terminal + web)" ~ Ansi.reset,
-        "  " ~ Ansi.amber ~ format("curl -sL -X POST %s/reset", u) ~ Ansi.reset ~ Ansi.muted ~ "  Réinitialise (journal intact)" ~ Ansi.reset,
-        "",
-        Ansi.bold ~ Ansi.teal ~ "PANACHE (CARTOGRAPHIE & ANIMATION)" ~ Ansi.reset,
-        "  " ~ Ansi.violet ~ format("curl -sL %s/scan", u) ~ Ansi.reset ~ Ansi.muted ~ "              Cartographie 3D ASCII fixe" ~ Ansi.reset,
-        "  " ~ Ansi.violet ~ format("curl -sL %s/scan/live", u) ~ Ansi.reset ~ Ansi.muted ~ "         Scan orbital animé (< 3 secondes)" ~ Ansi.reset
+    string[] navigation = [
+        Ansi.cyan ~ "WEB /future-2045.html — Galerie 3D des objets de demain" ~ Ansi.reset,
+        Ansi.cyan ~ "WEB /data-detective.html — Galerie et atelier de restauration" ~ Ansi.reset,
+        Ansi.cyan ~ "WEB /archives.html — Catalogue · /shared-detective.html — Laboratoire" ~ Ansi.reset,
+        Ansi.teal ~ "CURL /archives · /missions · /journal · /scan" ~ Ansi.reset,
+        Ansi.amber ~ format("Action : curl -sL -d \"mission=date\" %s/missions", u) ~ Ansi.reset
     ];
-    outBuf.put(renderBox("COMMANDES DISPONIBLES", cmdLines) ~ "\n");
-    outBuf.put(renderFooter("UTF-8 · 80 col · Aucune balise HTML", baseUrl));
+    outBuf.put(renderBox("NAVIGATION", navigation) ~ "\n");
+    outBuf.put(renderFooter("HUMANITY 2046 · UTF-8 · 80 colonnes · visuel rendu en ASCII", baseUrl));
     return outBuf.data;
 }

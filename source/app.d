@@ -1,13 +1,19 @@
 import vibe.vibe;
-import controllers.chameleon_controller : chameleonProfile;
 import std.process : environment;
 import std.conv : to;
 import controllers.api_controller : api;
 import controllers.terminal_controller : terminal;
 import controllers.terminal_rich_controller : richTerminal;
+import terminal.tui : runTui;
 
-void main()
+void main(string[] args)
 {
+    if (args.length > 1 && args[1] == "--tui")
+    {
+        runTui();
+        return;
+    }
+
     auto settings = new HTTPServerSettings;
     settings.port = environment.get("PORT", "8080").to!ushort;
     auto address = environment.get("BIND_ADDRESS", "");
@@ -52,9 +58,17 @@ void main()
 
     router.get("*", serveStaticFiles("./public/"));
 
-    auto listener = listenHTTP(settings, router);
-    scope (exit) listener.stopListening();
+    try
+    {
+        auto listener = listenHTTP(settings, router);
+        scope (exit) listener.stopListening();
 
-    logInfo("Humanity 2046 : port %s", settings.port);
-    runApplication();
+        logInfo("Humanity 2046 : port %s", settings.port);
+        runApplication();
+    }
+    catch (Exception e)
+    {
+        logError("Impossible de démarrer le serveur sur le port %s : %s. "
+            ~ "Si le port est occupé, choisissez un autre port, par exemple PORT=8096.", settings.port, e.msg);
+    }
 }
