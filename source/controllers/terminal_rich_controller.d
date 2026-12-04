@@ -52,7 +52,7 @@ void richTerminal(HTTPServerRequest req, HTTPServerResponse res)
         else if (req.path == "/gallery" || req.path.startsWith("/gallery/")) res.redirect("/future-2045.html");
         else if (req.path == "/sports" || req.path.startsWith("/sports/")) res.redirect("/sport-lab/index.html");
         else if (req.path == "/nova") res.redirect("/museum-world.html");
-        else res.redirect("/shared-detective.html");
+        else res.redirect("/data-detective.html#conservation-serveur");
         return;
     }
     try
@@ -105,6 +105,7 @@ void richTerminal(HTTPServerRequest req, HTTPServerResponse res)
                 output = renderGalleryScreen(id, url, found);
                 if (!found) res.statusCode = 404;
             }
+            else if (path == "/museum-data") output = renderMuseumData(snap, url);
             else if (path == "/nova") output = renderNovaScreen(snap, url);
             else if (path == "/sports" || path.startsWith("/sports/"))
             {

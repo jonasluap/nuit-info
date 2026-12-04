@@ -19,7 +19,7 @@ L'application écoute par défaut sur localhost:8080. Ne pas lancer deux serveur
 | /museum-plan.html | Plan et chronologie |
 | /future-2045.html | Galerie 3D autonome |
 | /data-detective.html | Cabinet des futurs V19 et mode jury local |
-| /shared-detective.html | Atelier D partagé avec curl |
+| /data-detective.html#conservation-serveur | Atelier D partagé avec curl |
 | /archives.html | Catalogue et votes |
 | /api/health | Vérification HTTP |
 

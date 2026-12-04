@@ -7,6 +7,7 @@ import std.conv : to;
 import std.format : format;
 import std.algorithm : canFind;
 import terminal.core.store : StateSnapshot;
+import terminal.screens.archives : renderArchiveDetailScreen;
 import terminal.render.ansi;
 import services.chameleon_service : evaluateProfile;
 
@@ -148,4 +149,29 @@ string renderSportsScreen(string product, string eventsRaw, string url, out bool
     output ~= renderBox("FICHE PRODUIT", lines) ~ "\n\n";
     string[] instructions = ["Le même moteur D calcule le profil à partir de vos interactions.", "Ajoutez les événements dans le paramètre events :", "spec, component, compare, definition, maintenance, advanced", product == "velo" ? "geometry : cadre et géométrie" : "material : composition et matériaux", "Exemple d’interactions :", product == "velo" ? "/sports/velo?events=spec,geometry,component" : "/sports/chaussettes?events=spec,material,component", "Sans events : retour à la fiche simple.", "Le profil est calculé par requête et n’est pas enregistré."];
     return output ~ renderBox("ADAPTATION", instructions) ~ "\n" ~ renderFooter("Retour : /sports · /", url);
+}
+
+string renderArchiveIndex(const ref StateSnapshot snap) {
+    string[] lines;
+    foreach (r; snap.base)
+        lines ~= wrapText(format("#%s · %s · %s · %s", r.id, r.year, r.title, r.type), 74);
+    lines ~= "Toutes les fiches détaillées : /museum-data";
+    return renderBox("CATALOGUE COMPLET · 2006–2046", lines);
+}
+
+string renderMuseumData(const ref StateSnapshot snap, string url) {
+    // The full reference is intentionally distinct from the current simulation.
+    StateSnapshot reference;
+    reference.base = snap.base;
+    reference.data = snap.base;
+    string output = renderBanner("CATALOGUE INTÉGRAL", "RÉFÉRENCE DU MUSÉE · 24 ARCHIVES ET 12 CARTELS", "DONNÉES") ~ "\n\n";
+    output ~= renderRoomList() ~ "\n\n";
+    foreach (r; reference.data)
+        output ~= renderArchiveDetailScreen(reference, r.id, url) ~ "\n\n";
+    foreach (item; catalog()) {
+        bool found;
+        output ~= renderGalleryScreen(cast(int)item["id"].integer, url, found) ~ "\n\n";
+    }
+    output ~= renderBox("AUTRES DONNÉES ET INTERACTIONS", ["/missions · /stats · /journal · /votes · /nova", "/sports/velo · /sports/chaussettes", "/api/inventions — Catalogue JSON original"]);
+    return output ~ "\n" ~ renderFooter("Retour : /", url);
 }

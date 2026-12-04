@@ -16,7 +16,7 @@ curl -sL http://localhost:8080/
 curl -sL -d 'mission=duplicate' http://localhost:8080/missions
 curl -sL -d 'action=accept&reason=Doublon+confirme' http://localhost:8080/missions/fix
 ```
-Navigateur : http://localhost:8080/ (musée virtuel V19) ; /museum-plan.html (plan et chronologie) ; /future-2045.html (galerie) ; /data-detective.html#jury-panel (mode jury) ; /shared-detective.html (laboratoire D/curl) ; /archives.html (catalogue/votes) ; /sport-lab/index.html (Decathlon). Bonus local : `dub run --compiler=ldc2 -- --tui` avec un répertoire STATE_DIR distinct du serveur.
+Navigateur : http://localhost:8080/ (musée virtuel V19) ; /museum-plan.html (plan et chronologie) ; /future-2045.html (galerie) ; /data-detective.html#jury-panel (mode jury) ; /data-detective.html#conservation-serveur (registre serveur commun) ; /archives.html (catalogue/votes) ; /sport-lab/index.html (Decathlon). Bonus local : `dub run --compiler=ldc2 -- --tui` avec un répertoire STATE_DIR distinct du serveur.
 
 **Validation :** [GitHub Actions — version intégrée V15 validée](https://github.com/jonasluap/nuit-info/actions/runs/47221932381) sur le commit `a5c54e4`. V19 et Sport Lab : voir la CI du commit courant. Hébergement public à valider.
 

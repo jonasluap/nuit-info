@@ -77,7 +77,8 @@ for path, marker in [
     ("/js/museum-rooms.js", "insolite"),
     ("/future-2045.html", "jury-ui.js"),
     ("/data-detective.html", "nova-live.js"),
-    ("/shared-detective.html", "shared-detective.js"),
+    ("/data-detective.html", "server-conservation.js"),
+    ("/js/server-conservation.js", "/api/anomalies"),
     ("/archives.html", "archives.js"),
     ("/js/jury-ui.js", "/api/inventions"),
     ("/js/detective-v12.js", "/api/inventions"),
@@ -153,3 +154,16 @@ assert "96%" in request("/stats", raw=True)
 assert "96%" in request("/nova", raw=True)
 request("/reset", {}, raw=True)
 print("Terminal : salles V19, galerie, NOVA, Sport Lab et état commun vérifiés")
+
+# All reference data remains available in the terminal; the old page is gone.
+full = request("/museum-data", raw=True)
+for row in rows:
+    assert row["title"] in full, row["id"]
+assert "Aether Heart" in full and "Ocean Keeper" in full
+try:
+    urllib.request.urlopen(BASE + "/shared-detective.html", timeout=10)
+except urllib.error.HTTPError as error:
+    assert error.code == 404
+else:
+    raise AssertionError("The separate curl laboratory page must be removed")
+print("Catalogue terminal complet ; registre serveur intégré à Data Detective")

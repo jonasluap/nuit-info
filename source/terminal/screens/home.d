@@ -9,7 +9,7 @@ import std.string : indexOf, lastIndexOf, strip;
 import terminal.core.models;
 import terminal.core.store;
 import terminal.render.ansi;
-import terminal.screens.museum : renderRoomList;
+import terminal.screens.museum : renderRoomList, renderArchiveIndex;
 
 /// Render the default web gallery as a compact 80-column terminal page.
 string renderHomeScreen(const ref StateSnapshot snap, string baseUrl)
@@ -43,6 +43,7 @@ string renderHomeScreen(const ref StateSnapshot snap, string baseUrl)
     ]) ~ "\n\n");
 
     outBuf.put(renderRoomList() ~ "\n\n");
+    outBuf.put(renderArchiveIndex(snap) ~ "\n\n");
 
     JSONValue first;
     if (catalog.length) first = catalog[0];
@@ -106,7 +107,8 @@ string renderHomeScreen(const ref StateSnapshot snap, string baseUrl)
     string[] navigation = [
         Ansi.cyan ~ "WEB /future-2045.html — Galerie 3D des objets de demain" ~ Ansi.reset,
         Ansi.cyan ~ "WEB /data-detective.html — Galerie et atelier de restauration" ~ Ansi.reset,
-        Ansi.cyan ~ "WEB /archives.html — Catalogue · /shared-detective.html — Laboratoire" ~ Ansi.reset,
+        Ansi.cyan ~ "WEB /archives.html — Catalogue et votes" ~ Ansi.reset,
+        Ansi.teal ~ "CURL /museum-data — Toutes les fiches et tous les cartels" ~ Ansi.reset,
         Ansi.teal ~ "CURL /rooms · /gallery · /archives · /timeline" ~ Ansi.reset,
         Ansi.teal ~ "CURL /missions · /journal · /scan · /stats · /votes" ~ Ansi.reset,
         Ansi.teal ~ "CURL /nova · /sports — Guide et Sport Lab Decathlon" ~ Ansi.reset,

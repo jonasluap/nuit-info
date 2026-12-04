@@ -51,6 +51,7 @@ void main(string[] args)
     router.post("/missions", &richTerminal);
     router.post("/missions/fix", &richTerminal);
     router.post("/reset", &richTerminal);
+    router.get("/museum-data", &richTerminal);
     router.get("/rooms", &richTerminal);
     router.get("/rooms/:room", &richTerminal);
     router.get("/gallery", &richTerminal);
