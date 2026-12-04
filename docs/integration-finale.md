@@ -46,7 +46,7 @@ Il utilise ses simulations propres et son ancien journal. Ne pas le présenter c
 
 ```bash
 node --test tests/*.test.js
-node --experimental-default-type=module public/sport-lab/test.mjs
+node public/sport-lab/test.mjs
 python3 tests/smoke.py
 ```
 

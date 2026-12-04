@@ -15,7 +15,7 @@ jobs:
       - name: Tests Donya V19
         run: node --test tests/*.test.js
       - name: Tests Sport Lab Manal
-        run: node --experimental-default-type=module public/sport-lab/test.mjs
+        run: node public/sport-lab/test.mjs
       - name: Build container
         run: docker build -t humanity2046 .
       - name: Unit tests

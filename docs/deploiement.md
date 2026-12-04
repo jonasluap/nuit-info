@@ -34,7 +34,7 @@ Dans un second :
 ldc2 -unittest -main -Isource source/models/invention.d source/services/invention_service.d source/services/anomaly_service.d -of=/tmp/humanity-tests
 /tmp/humanity-tests
 node --test tests/*.test.js
-node --experimental-default-type=module public/sport-lab/test.mjs
+node public/sport-lab/test.mjs
 python3 tests/smoke.py
 ```
 Le script HTTP nécessite un serveur démarré ; il écrit des votes et des décisions. TEST_URL permet de changer l'adresse.
