@@ -14,11 +14,13 @@ jobs:
       - uses: actions/checkout@v4
       - name: Tests Donya V19
         run: node --test tests/*.test.js
+      - name: Tests Sport Lab Manal
+        run: node --experimental-default-type=module public/sport-lab/test.mjs
       - name: Build container
         run: docker build -t humanity2046 .
       - name: Unit tests
         run: |
-          docker run --rm --entrypoint sh humanity2046 -c 'ldc2 -unittest -main -Isource source/models/invention.d source/services/invention_service.d source/services/anomaly_service.d -of=/tmp/humanity-tests && /tmp/humanity-tests'
+          docker run --rm --entrypoint sh humanity2046 -c 'ldc2 -unittest -main -Isource source/models/invention.d source/services/invention_service.d source/services/anomaly_service.d source/services/chameleon_service.d -of=/tmp/humanity-tests && /tmp/humanity-tests'
       - name: HTTP smoke tests
         run: |
           docker run --rm -d --name humanity-test -p 127.0.0.1:8080:8080 humanity2046

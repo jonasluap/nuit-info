@@ -130,3 +130,7 @@ Format des erreurs gérées par le contrôleur : `{"error":"message"}`. Les rout
 Les pages V19 /future-2045.html, /data-detective.html et /museum-plan.html chargent le catalogue via /api/inventions en priorité ; leurs incidents avancés et le mode jury restent locaux. Le bandeau montre le compteur de référence D, distinct du compteur interactif du jury. /shared-detective.html lit et modifie l'état commun, avec synchronisation toutes les 2,5 secondes quand l'onglet est visible. /archives.html utilise les routes de recherche, catégories et votes.
 
 Les écritures concernent uniquement la simulation et les votes, jamais le catalogue original. Les décisions sont publiques. Voir [architecture](smaolab.md) et [déploiement](deploiement.md).
+
+## Profil Caméléon — Sport Lab
+
+`POST /api/chameleon/profile`, corps JSON : `{"product":"velo","events":["spec","geometry","component"]}`. Les produits admis sont `velo` et `chaussettes`. Maximum 32 événements, longueur maximale 40 par événement. Le serveur calcule `score`, `ids`, `evidence`, `groups`, `eligible` ; l'exemple donne 60 points et `eligible: true`. Les répétitions ne cumulent pas les points, le meilleur signal par règle est retenu. Les événements inconnus ou incompatibles avec le produit ne donnent pas de points. Produit invalide ou requête invalide : HTTP 400. Pas de persistance ni d'identification. Voir [Sport Lab](../public/sport-lab/README.md).

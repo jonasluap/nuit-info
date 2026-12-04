@@ -34,6 +34,7 @@ Dans un second :
 ldc2 -unittest -main -Isource source/models/invention.d source/services/invention_service.d source/services/anomaly_service.d -of=/tmp/humanity-tests
 /tmp/humanity-tests
 node --test tests/*.test.js
+node --experimental-default-type=module public/sport-lab/test.mjs
 python3 tests/smoke.py
 ```
 Le script HTTP nécessite un serveur démarré ; il écrit des votes et des décisions. TEST_URL permet de changer l'adresse.
@@ -95,3 +96,5 @@ Sauvegarder le répertoire d'état avant une mise à jour. Sur un serveur de dé
 État au 3 décembre 2026 : la CI du code intégré est verte ; l'URL publique, la fusion finale et la validation externe ne sont pas établies dans le dépôt consulté.
 
 Voir [intégration finale V19](integration-finale.md) pour les nouveaux parcours jury, les distinctions d'état et le TUI original.
+
+Le Sport Lab est accessible sur `/sport-lab/index.html`. Tester les deux fiches, trois interactions techniques distinctes, la transition et le retour à la fiche neutre sur le site hébergé. Le serveur D doit répondre à `POST /api/chameleon/profile` ; ne pas utiliser `?preview=1` pour la validation de cette API.

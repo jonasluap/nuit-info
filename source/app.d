@@ -2,6 +2,7 @@ import vibe.vibe;
 import std.process : environment;
 import std.conv : to;
 import controllers.api_controller : api;
+import controllers.chameleon_controller : chameleonProfile;
 import controllers.terminal_controller : terminal;
 import controllers.terminal_rich_controller : richTerminal;
 import terminal.tui : runTui;
@@ -21,6 +22,7 @@ void main(string[] args)
     settings.maxRequestSize = 64 * 1024;
 
     auto router = new URLRouter;
+    router.post("/api/chameleon/profile", &chameleonProfile);
 
     router.get("/api/health", &api);
     router.get("/api/inventions", &api);

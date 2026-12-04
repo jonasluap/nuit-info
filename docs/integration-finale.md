@@ -6,6 +6,8 @@
 - Younais : commit `e653975`, intégré par `394ae8a` ; accueil curl adapté à la galerie, écrans ANSI et TUI POSIX original.
 - Jonas : back-end D, catalogue REST, statistiques, simulation partagée, votes et journal ; dernière version restaurée `775693b`.
 
+- Manal : Sport Lab V8, intégré depuis `main` (`a4ecfa0`), fiches Decathlon adaptatives et API de profil D.
+
 ## Lancement de l'application intégrée
 
 ```bash
@@ -26,6 +28,7 @@ dub run --compiler=ldc2
 | /data-detective.html#jury-panel | Comparaison des preuves et décision humaine |
 | /shared-detective.html | Quatre missions calculées en D, état commun avec curl |
 | /archives.html | Catalogue REST, filtres et votes partagés |
+| /sport-lab/index.html | Sport Lab, défi Decathlon |
 
 Les quatre scripts V19 (galerie, cabinet, jury et plan) chargent le catalogue via /api/inventions en priorité et peuvent lire le JSON de référence si l'API est indisponible. Le bandeau affiche l'état du laboratoire D et le nombre d'objets fictifs de 2045 calculé par le serveur (12 à l'origine). Le compteur interactif de Donya reste propre au mode jury local : il ne doit pas être confondu avec ce nombre de référence.
 
@@ -43,13 +46,18 @@ Il utilise ses simulations propres et son ancien journal. Ne pas le présenter c
 
 ```bash
 node --test tests/*.test.js
+node --experimental-default-type=module public/sport-lab/test.mjs
 python3 tests/smoke.py
 ```
 
 Le test HTTP requiert un serveur de test et écrit des votes/décisions. La CI construit Docker, exécute les tests D et toutes les suites JS de Donya, puis vérifie le serveur et les ressources V19. Les tests de navigateur (WebGL, voix, préférences NOVA, mise à vérifier, acceptation, rechargement et compteur de la galerie) restent à faire manuellement après déploiement.
 
-L'URL publique, le défi Decathlon et le front final de Manal ne sont pas établis dans les branches consultées. Ne pas présenter ces éléments comme validés.
+Le Sport Lab de Manal est désormais intégré. L'URL publique et la validation visuelle des cinq défis restent à confirmer. Les résultats des nouvelles suites doivent être vérifiés avant de déclarer la fusion validée.
 
 ## Voix et navigation V19
 
 Le musée virtuel conserve ses modèles et son organisation locale (`future-catalog.js`, `museum-rooms.js`), sans changer le catalogue D. Les quatre salles et l'exposition temporaire contiennent douze objets uniques. ZQSD/WASD pour se déplacer, flèches et souris pour s'orienter, E pour examiner. Le paramètre `renderer=software` force le rendu Canvas 2D. Le fichier `nova_server.py` est conservé comme outil de démonstration Windows local, jamais lancé en production ni copié dans l'image Docker. Le serveur D ne fournit pas le pont vocal Windows ; le site utilise la synthèse navigateur et les sous-titres. Ne pas lancer le serveur Python pour le déploiement D.
+
+## Sport Lab / Decathlon
+
+La fiche s'adapte à partir de trois signaux techniques distincts, de deux catégories de signaux et d'un score minimal de 60. L'API `POST /api/chameleon/profile` calcule le profil en D ; elle est sans état et ne stocke pas d'identité. Le front conserve les événements de la session et contrôle la transition. Les données produit originales sont conservées. Voir [le guide Sport Lab](../public/sport-lab/README.md).

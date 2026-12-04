@@ -100,3 +100,29 @@ except urllib.error.HTTPError as error:
     assert error.code == 404
 else:
     raise AssertionError("Windows bridge source must not be public")
+
+# Real JSON HTTP API for the adaptive Decathlon experience.
+def profile(product, events, expected=200):
+    req = urllib.request.Request(BASE + "/api/chameleon/profile",
+        data=json.dumps({"product": product, "events": events}).encode(),
+        headers={"Content-Type": "application/json"})
+    try:
+        response = urllib.request.urlopen(req, timeout=10)
+    except urllib.error.HTTPError as error:
+        response = error
+    with response:
+        assert response.status == expected, response.status
+        return json.load(response)
+
+p = profile("velo", ["spec", "geometry", "component"])
+assert p["score"] == 60 and p["eligible"] and p["groups"] >= 2
+assert profile("velo", ["spec", "spec", "read:spec"])["score"] == 20
+assert not profile("velo", ["compare", "advanced"])["eligible"]
+assert profile("chaussettes", ["spec", "material", "component"])["eligible"]
+assert profile("chaussettes", ["geometry"])["score"] == 0
+assert profile("unknown", [], 400)["error"]
+assert profile("velo", ["spec"] * 33, 400)["error"]
+for path in ["/sport-lab/index.html", "/sport-lab/app.js", "/sport-lab/adaptive.js", "/sport-lab/data/velo.json", "/sport-lab/data/chaussettes.json"]:
+    with urllib.request.urlopen(BASE + path, timeout=10) as response:
+        assert response.status == 200 and response.read(), path
+print("Sport Lab : API D, seuils et ressources vérifiés")
