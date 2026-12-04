@@ -1,0 +1,22 @@
+# HUMANITY 2046 — V18 : musée virtuel explorable
+
+## Installation
+Décompresser l'archive à la racine de `nuit-info` sans supprimer le dossier `.git` ni le travail des autres membres. Lancer `py -m http.server 8000` à la racine, puis ouvrir `http://localhost:8000/public/museum-world.html`. Aucun téléchargement de bibliothèque, compte ou clé API nécessaire. La V17 reste accessible à `public/future-2045.html`. Le plan, Data Detective et l'atelier jury sont conservés ; seules leurs navigations ont reçu un lien supplémentaire vers le musée spatial.
+
+## Navigation
+La visite guidée démarre sans clic sauf préférence système de réduction des mouvements. Le guide parcourt physiquement les six salles et présente les douze pièces. Pause permet la visite libre. ZQSD ou WASD pour marcher, flèches pour avancer/reculer et tourner, glisser la souris dans le décor pour orienter le regard. E ou le bouton Examiner ouvre la notice d'un objet proche. Les étiquettes des objets visibles sont cliquables. Les boutons du plan donnent un accès rapide au hall, aux six salles et à l'exposition temporaire. Sur écran tactile, les boutons directionnels permettent les déplacements. La progression se conserve localement, sans compte utilisateur. Les sons facultatifs sont générés localement et ne démarrent qu'après un clic. Les commandes de voix et de réduction de NOVA sont communes au musée.
+
+## Architecture
+`museum-world-core.js` : plan spatial, collisions, itinéraires et sélection proche. `museum-world-renderer.js` : géométrie native WebGL et rendu de secours Canvas 2D avec projection perspective et tampon de profondeur, mêmes positions et modèles. `museum-world.js` : caméra, scénarios, navigation, cartes, interface. Les objets reprennent le catalogue et les modèles procéduraux de la V17. Les calculs de simulation réutilisent `autonomy-core.js`. Les liens vers `data-detective.html?exhibit=ID` ouvrent les enquêtes ciblées ; le retour vers le musée est aussi contextualisé. Aucune mesure médicale ou commande d'appareil réel. L'exposition temporaire réemploie quatre notices du catalogue sans gonfler le compteur des douze objets uniques.
+
+## Validation
+`node --test tests/*.test.js` : suites existantes et sept nouveaux tests spatiaux. Le moteur de secours a été testé avec Chromium, ressources intégrées : départ automatique, déplacement réel jusqu'au cœur, pause, déplacement manuel, ouverture de l'exposition océanique, lien ciblé Data Detective. WebGL matériel et HTTP réel n'ont pas pu être testés dans cet environnement. L'audio, le tactile et le parcours complet dans un vrai navigateur doivent être validés sur le poste final. Le mode jury de la V15/V17 reste distinct ; aucune restauration de données n'est appliquée depuis ce parcours virtuel. Le backend D et la fusion de l'équipe ne sont pas inclus.
+
+## Correctif V18.1 — démarrage du rendu
+Si la création du contexte WebGL ou la compilation des shaders échoue, un nouveau canvas est créé pour le moteur logiciel. Les contrôles sont ensuite attachés au nouveau canvas. Le paramètre `?renderer=software` force le rendu logiciel sans tenter WebGL. Les trois cas (WebGL refusé par exception, échec de shader après création du contexte simulé, mode logiciel forcé) ont été testés dans Chromium avec les ressources intégrées, y compris le déplacement au clavier. Firefox réel et le serveur HTTP du poste utilisateur restent à vérifier.
+
+## Correctif V18.3 — voix et œuvres uniques
+Dans le musée spatial, les quatre objets prêtés à l'exposition temporaire (Halo Ring, HoloCards, NutriCaps et ThermoWeave) sont retirés de leurs salles permanentes pendant cette exposition. Les douze pièces physiques sont toutes uniques ; les six salles restent ouvertes et la visite automatique inclut l'exposition temporaire. Les liens par identifiant retrouvent le lieu actuel. Le catalogue de référence et les autres pages sont conservés.
+
+## Correctif V18.5 — retour à la voix d'origine
+Le fichier mascot.js est restauré à l'identique depuis la V18.2 : synthèse vocale native du navigateur, langue fr-FR, débit 0,91, voix par défaut du système. Aucun MP3 ni service tiers n'est utilisé. Les scripts audio des V18.3 et V18.4 ne sont plus chargés, même si leurs fichiers subsistent après décompression. La répartition sans doublons de V18.3 et le moteur graphique optimisé sont conservés. Si nécessaire, activer la voix via le bouton NOVA. La disponibilité et le timbre de la voix dépendent du navigateur et du système.

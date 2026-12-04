@@ -1,0 +1,7 @@
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const src=fs.readFileSync(require('node:path').join(__dirname,'../public/js/nova-windows.js'),'utf8');
+function fixture(local){let calls=[],native=[],listeners={};let w={speechSynthesis:{speak:u=>native.push(u.text),cancel(){},resume(){},speaking:false},addEventListener:(k,f)=>listeners[k]=f};const fetch=async(url,opt)=>{calls.push([url,opt]);return {ok:true,json:async()=>url.endsWith('status')?{windowsVoice:local}:{status:'done'}}};vm.runInNewContext(src,{window:w,location:{hostname:'localhost'},fetch,console});return{w,calls,native,listeners};}
+const tick=()=>new Promise(r=>setImmediate(r));
+test('local voice sends the exact phrase to Windows and reports completion',async()=>{const {w,calls,native}=fixture(true);let end=0;w.NovaSpeech.speak({text:'Bonjour, je suis NOVA.',onend:()=>end++});await tick();assert.equal(JSON.parse(calls[1][1].body).text,'Bonjour, je suis NOVA.');assert.equal(end,1);assert.equal(native.length,0);});
+test('ordinary server retains original native speech',async()=>{const {w,native}=fixture(false);w.NovaSpeech.speak({text:'Bonjour'});await tick();assert.deepEqual(native,['Bonjour']);});
+test('cancel prevents queued startup and stops local speaker',async()=>{const {w,calls}=fixture(true);w.NovaSpeech.speak({text:'Bonjour'});w.NovaSpeech.cancel();await tick();assert.equal(calls.filter(c=>c[0].endsWith('/speak')).length,0);w.NovaSpeech.cancel();await tick();assert.ok(calls.some(c=>c[0].endsWith('/cancel')));});
